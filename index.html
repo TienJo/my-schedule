@@ -12,7 +12,7 @@
   <!-- 引入等寬英數輔助字體與備援字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&family=Anton&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&family=Anton&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   
   <style>
     /* 讀取同目錄下的 Super Mario 256 字型檔（支援含空格、無空格與 otf/ttf 路徑） */
@@ -33,9 +33,11 @@
       --grid-alt-color: #000000; /* 方格次色：棋盤交錯格色（預設純黑色，形成藍黑棋盤） */
       --header-bg: #000000;      /* 黑色系：標題列、導覽列、表頭、底板 */
       --accent-color: #a8b090;   /* 柔和灰綠系：TODAY按鈕、時間文字、選取光暈 */
+      --red-accent: #a80008;     /* 紅色系：TODAY星形、紅色彩帶、計數圓標 */
       --text-color: #ffffff;
       
       --font-ui: "Space Mono", "Consolas", "Courier New", monospace;
+      --font-pixel: "Silkscreen", "Space Mono", monospace;
       --font-mario: 'Super Mario 256', 'Luckiest Guy', Impact, sans-serif;
       --font-p5: 'Anton', Impact, "Arial Black", sans-serif;
       --font-card: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
@@ -74,9 +76,9 @@
           var(--grid-alt-color) 0% 25%,
           transparent 0% 50%
         );
-      background-size: 120px 120px;
+      background-size: 84px 84px;
       transform: rotate(45deg);
-      animation: infiniteDiagonalGridMove 12s linear infinite;
+      animation: infiniteDiagonalGridMove 10s linear infinite;
     }
 
     @keyframes infiniteDiagonalGridMove {
@@ -84,39 +86,42 @@
         background-position: 0px 0px;
       }
       100% {
-        background-position: 0px -120px;
+        background-position: 0px -84px;
       }
     }
 
-    /* 頂部列（包含展開後左上角漸顯的月份週次標題 + 右側同步狀態與設定） */
+    /* 頂部列（純黑極簡條：展開後左上角漸顯月份週次 + 右側日曆圖示、TODAY貼紙字、齒輪圖示） */
     header {
       background-color: var(--header-bg);
-      border-bottom: 2px solid var(--header-bg);
-      padding: 6px 14px;
-      min-height: 44px;
+      border-bottom: none;
+      padding: 0 clamp(16px, 1.56vw, 32px);
+      height: clamp(54px, 7.22vh, 78px);
+      min-height: clamp(54px, 7.22vh, 78px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: relative;
       z-index: 30;
+      flex-shrink: 0;
     }
 
-    /* 左上角標題（資料夾未打開時隱藏；資料夾打開上移時慢慢浮現） */
+    /* 左上角標題（未展開時隱藏；展開或整週視圖時浮現） */
     .header-corner-period {
       font-family: var(--font-mario);
       font-size: 22px;
-      color: #ffffff;
+      color: #000000;
+      -webkit-text-stroke: 4px #ffffff;
+      paint-order: stroke fill;
       letter-spacing: 1px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       opacity: 0;
       transform: translate(-14px, 16px) scale(0.92);
       pointer-events: none;
       transition:
         opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
         transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
-      text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.85);
     }
 
     .header-corner-period.visible {
@@ -126,34 +131,87 @@
     }
 
     .corner-nav-btn {
-      background: transparent;
-      border: none;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
       color: #ffffff;
       font-family: var(--font-mario);
-      font-size: 15px;
-      padding: 2px 5px;
+      font-size: 14px;
+      padding: 2px 4px;
       cursor: pointer;
       transition: color 0.15s, transform 0.15s;
     }
 
     .corner-nav-btn:hover {
       color: var(--accent-color);
-      transform: scale(1.15);
-      box-shadow: none;
+      transform: scale(1.18) !important;
+      box-shadow: none !important;
     }
 
     .header-right-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: clamp(16px, 1.58vw, 32px);
       margin-left: auto;
+    }
+
+    .header-graphic-btn.week-btn svg {
+      width: clamp(48px, 4.60vw, 88px);
+      height: auto;
+      display: block;
+    }
+
+    .header-graphic-btn.today-btn svg {
+      width: clamp(84px, 8.05vw, 154px);
+      height: auto;
+      display: block;
+    }
+
+    .header-graphic-btn.gear-btn svg {
+      width: clamp(33px, 3.16vw, 60px);
+      height: auto;
+      display: block;
+    }
+
+    /* 頂部純圖示 / 貼紙按鈕（無外框底色，貼合參考圖） */
+    .header-graphic-btn {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+    }
+
+    .header-graphic-btn:hover {
+      transform: scale(1.09) !important;
+      box-shadow: none !important;
+    }
+
+    .header-graphic-btn:active {
+      transform: scale(0.95) !important;
+    }
+
+    .header-graphic-btn.gear-btn:hover svg {
+      transform: rotate(30deg);
+    }
+
+    .header-graphic-btn.gear-btn svg {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .header-graphic-btn.week-btn.active-mode svg .cal-outer {
+      fill: var(--red-accent);
     }
 
     .lock-status {
       font-family: var(--font-ui);
       font-size: 10px;
       color: #888888;
-      letter-spacing: 1px;
+      letter-spacing: 0.6px;
       font-weight: 700;
       transition: color 0.2s;
     }
@@ -213,8 +271,8 @@
     /* 齒輪自訂選單彈窗 */
     .settings-modal {
       position: absolute;
-      top: 46px;
-      right: 14px;
+      top: calc(clamp(54px, 7.22vh, 78px) + 6px);
+      right: clamp(14px, 1.56vw, 30px);
       background: var(--header-bg);
       border: 2px solid #ffffff;
       box-shadow: 4px 4px 0px var(--header-bg);
@@ -282,27 +340,26 @@
       background: none;
     }
 
-    /* 主工作區：包含中央浮動大標題、連續鍊條資料夾波動帶與向下展開的時間表 */
+    /* 主工作區：包含中央浮動大標題、連續鍊條日期波動帶與向下展開的時間表 */
     .schedule-container {
       flex: 1;
       overflow: hidden;
-      padding: 10px 14px 135px 14px;
+      padding: 0 0 110px 0;
       position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
     }
 
     /* ========================================================
-       中央 Super Mario 64 風格月份 & 週次浮動大標題
+       中央 Super Mario 256 貼紙風格月份 & 週次浮動大標題（統一座標系鎖定比例與間距）
        ======================================================== */
     .hero-center-stage {
       position: absolute;
-      top: 66px;
+      top: clamp(12px, 2.5vh, 28px);
       left: 50%;
       transform: translate(-50%, 0) scale(1);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 20;
@@ -313,118 +370,59 @@
         transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* 當資料夾被點開並向上移動時，中央大標題淡出並往左上方向收隱 */
+    /* 當日期被點開並向上移動時，中央大標題淡出並往左上方向收隱 */
     .schedule-container.is-expanded .hero-center-stage {
       opacity: 0;
       transform: translate(-120%, -45px) scale(0.55);
       pointer-events: none;
     }
 
-    .mario-month-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .mario-month-row .mario-arrow-btn {
-      margin-bottom: 6px;
-      padding: 2px;
-    }
-
-    .mario-month-text {
-      font-family: var(--font-mario);
-      font-size: clamp(64px, 8.5vw, 108px);
-      line-height: 0.85;
-      color: #ffffff;
-      letter-spacing: 1px;
-      text-shadow:
-        4px 5px 0px rgba(0, 0, 0, 0.65),
-        0px 0px 18px rgba(0, 0, 0, 0.35);
-      transform: rotate(-2deg);
-      display: inline-flex;
-      align-items: baseline;
-    }
-
-    .mario-month-dot {
-      font-size: 0.52em;
-      margin-left: 1px;
-    }
-
-    .mario-week-label {
-      font-family: var(--font-mario);
-      font-size: clamp(18px, 2.2vw, 24px);
-      line-height: 1;
-      color: #ffffff;
-      letter-spacing: 1.5px;
-      margin-top: -4px;
-      text-shadow: 2px 3px 0px rgba(0, 0, 0, 0.7);
-    }
-
-    .mario-week-row {
+    .hero-stage-host {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin-top: 0px;
+      line-height: 0;
     }
 
-    .mario-week-num {
-      font-family: var(--font-mario);
-      font-size: clamp(44px, 5.4vw, 62px);
-      line-height: 0.95;
-      color: #ffffff;
-      text-shadow: 3px 4px 0px rgba(0, 0, 0, 0.7);
+    .hero-stage-svg {
+      width: clamp(220px, min(19.2vw, 34.1vh), 380px);
+      height: auto;
+      overflow: visible;
+      display: block;
     }
 
-    /* 白色三角切換箭頭按鈕 */
-    .mario-arrow-btn {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      padding: 4px;
+    /* 純黑底＋純白描邊三角切換箭頭（位於統一 Hero SVG 內，鎖定精準相對距離與角度） */
+    .hero-arrow-btn {
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .mario-arrow-btn svg {
-      fill: #ffffff;
-      stroke: #ffffff;
-      stroke-width: 3.2;
-      stroke-linejoin: round;
-      stroke-linecap: round;
-      filter: drop-shadow(2px 3px 0px rgba(0, 0, 0, 0.7));
-      transition: fill 0.15s, stroke 0.15s;
+    .hero-arrow-btn .hero-arrow-shape {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.15s ease;
     }
 
-    .mario-arrow-btn:hover {
-      transform: scale(1.22) !important;
-      box-shadow: none !important;
+    .hero-arrow-btn:hover .hero-arrow-shape {
+      transform: scale(1.22);
+      fill: var(--red-accent);
     }
 
-    .mario-arrow-btn:hover svg {
-      fill: var(--accent-color);
-      stroke: var(--accent-color);
-    }
-
-    .mario-arrow-btn:active {
-      transform: scale(0.95) !important;
+    .hero-arrow-btn:active .hero-arrow-shape {
+      transform: scale(0.92);
     }
 
     /* ========================================================
-       21 日連續鍊條式無縫橫向拖曳波動軌道（不規則四邊形資料夾）
+       21 日連續鍊條式無縫橫向拖曳波動軌道（巨型貼紙數字 + 完整星期）
        ======================================================== */
     .folder-wave-stage {
       position: relative;
       width: 100%;
-      padding: 20px 0 14px 0;
-      margin-top: 88px;
+      padding: clamp(24px, 4.4vh, 52px) 0 clamp(18px, 3vh, 36px) 0;
+      margin-top: clamp(195px, 32.2vh, 360px);
       flex-shrink: 0;
       z-index: 15;
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: visible;
       cursor: grab;
       touch-action: pan-y;
       transition:
@@ -438,7 +436,8 @@
 
     .schedule-container.is-expanded .folder-wave-stage {
       margin-top: 0px;
-      padding: 12px 0 8px 0;
+      padding: 16px 0 12px 0;
+      overflow: hidden;
     }
 
     /* 300% 寬度的連續鍊條軌道（包含上一週 7 天 + 本週 7 天 + 下一週 7 天） */
@@ -455,13 +454,13 @@
       transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* 21 個資料夾橫向鍊條排列 */
+    /* 21 個日期貼紙橫向鍊條排列（左右留白約 5.5vw，對齊 1920x1080 原圖比例） */
     .folder-wave-row {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(21, 1fr);
-      gap: 12px;
-      padding: 0 8px;
+      gap: clamp(6px, 0.9vw, 18px);
+      padding: 0 clamp(24px, 5.4vw, 108px);
       position: relative;
       z-index: 2;
       align-items: center;
@@ -473,228 +472,147 @@
         transform: translateY(var(--base-y, 0px));
       }
       50% {
-        transform: translateY(calc(var(--base-y, 0px) - 9px));
+        transform: translateY(calc(var(--base-y, 0px) - 6px));
       }
     }
 
-    /* 單一日期不規則四邊形資料夾外殼 */
+    /* 單一日期巨型貼紙項目 */
     .day-folder {
       position: relative;
-      aspect-ratio: 1.78 / 1;
-      min-height: 86px;
-      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0;
       cursor: pointer;
-      animation: folderFloat 3.4s ease-in-out infinite;
-      filter: drop-shadow(4px 5px 0px rgba(0, 0, 0, 0.85));
-      transition: transform 0.2s ease, filter 0.2s ease, min-height 0.4s ease, aspect-ratio 0.4s ease;
+      animation: folderFloat 3.6s ease-in-out infinite;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+    }
+
+    .day-sticker-inner {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     .schedule-container.is-expanded .day-folder {
-      aspect-ratio: 2.05 / 1;
-      min-height: 70px;
-      margin-top: 6px;
+      animation: none;
+      transform: translateY(0px) !important;
+      padding: 2px;
     }
 
-    /* 雙層不規則四邊形幾何結構（外框層 + 內底板層） */
-    .folder-poly-frame,
-    .folder-poly-inner {
-      position: absolute;
-      inset: 0;
-      clip-path: var(--poly-outer);
-      transition: background-color 0.2s ease;
+    .schedule-container.is-expanded .day-sticker-inner {
+      transform: scale(0.62);
+      margin: -26px 0 -22px 0;
     }
 
-    .folder-poly-frame {
-      background-color: #ffffff;
-      z-index: 1;
+    /* 巨型日期數字 SVG（黑底＋厚白邊＋粗黑外框） */
+    .day-num-svg {
+      width: 100%;
+      max-width: clamp(132px, 11.4vw, 220px);
+      height: auto;
+      overflow: visible;
+      position: relative;
+      z-index: 3;
+      display: block;
     }
 
-    .folder-poly-inner {
-      clip-path: var(--poly-inner);
-      background-color: var(--header-bg);
-      z-index: 2;
-    }
-
-    /* 週一至週日 7 種微調不規則四邊形比例 */
-    .day-folder.poly-v0 {
-      --poly-outer: polygon(0% 10%, 96% 2%, 100% 92%, 4% 98%);
-      --poly-inner: polygon(2.8% 14.5%, 93.2% 6.8%, 97% 87%, 6.8% 93.2%);
-    }
-    .day-folder.poly-v1 {
-      --poly-outer: polygon(3% 4%, 100% 12%, 95% 97%, 0% 90%);
-      --poly-inner: polygon(5.8% 8.8%, 97% 16.5%, 92.2% 92.2%, 2.8% 85.2%);
-    }
-    .day-folder.poly-v2 {
-      --poly-outer: polygon(0% 13%, 98% 0%, 94% 94%, 3% 99%);
-      --poly-inner: polygon(2.8% 17.5%, 95% 5.2%, 91.2% 89.2%, 5.8% 94.2%);
-    }
-    .day-folder.poly-v3 {
-      --poly-outer: polygon(2% 2%, 97% 10%, 100% 96%, 0% 92%);
-      --poly-inner: polygon(4.8% 6.8%, 94.2% 14.5%, 97% 91.2%, 2.8% 87.2%);
-    }
-    .day-folder.poly-v4 {
-      --poly-outer: polygon(0% 8%, 100% 3%, 96% 98%, 4% 92%);
-      --poly-inner: polygon(2.8% 12.8%, 97% 7.8%, 93.2% 93.2%, 6.8% 87.2%);
-    }
-    .day-folder.poly-v5 {
-      --poly-outer: polygon(4% 11%, 96% 0%, 100% 91%, 1% 98%);
-      --poly-inner: polygon(6.8% 15.5%, 93.2% 5.2%, 97% 86.2%, 3.8% 93.2%);
-    }
-    .day-folder.poly-v6 {
-      --poly-outer: polygon(1% 3%, 99% 13%, 95% 98%, 0% 89%);
-      --poly-inner: polygon(3.8% 7.8%, 96% 17.5%, 92.2% 93.2%, 2.8% 84.2%);
-    }
-
-    /* 左上角突出的貼紙標籤（使用 Super Mario 64 字體，純顯示星期幾） */
-    .folder-sticker-tab {
-      position: absolute;
-      top: -15px;
-      left: 5%;
+    /* 完整星期名稱 SVG（純黑底＋純白描邊，無黑外框，七天統一字級並緊貼數字底緣） */
+    .day-weekday-svg {
+      width: 108%;
+      max-width: clamp(150px, 13.4vw, 260px);
+      height: auto;
+      overflow: visible;
+      position: relative;
       z-index: 5;
-      background-color: #ffffff;
-      color: var(--header-bg);
-      border: 2.5px solid var(--header-bg);
-      padding: 3px 11px 2px 11px;
-      font-family: var(--font-mario);
-      font-size: 18px;
-      line-height: 1.05;
-      letter-spacing: 1px;
-      transform: rotate(-3.5deg);
-      box-shadow: 3px 3px 0px var(--header-bg);
+      margin-top: clamp(-38px, -2.5vw, -18px);
+      display: block;
+    }
+
+    /* TODAY 專用：右上角純深紅五角星（緊貼數字右上緣） */
+    .today-red-star {
+      position: absolute;
+      top: -6%;
+      right: 10%;
+      width: clamp(40px, 3.9vw, 76px);
+      height: auto;
+      z-index: 6;
       pointer-events: none;
-      transition: background-color 0.2s, color 0.2s, transform 0.2s;
+      overflow: visible;
     }
 
-    /* 懸停效果 */
-    .day-folder:hover {
-      filter: drop-shadow(0 0 10px var(--accent-color)) drop-shadow(4px 5px 0px rgba(0, 0, 0, 0.9));
+    /* TODAY 專用：星期名稱背後的 Persona 風純深紅斜尖角彩帶 */
+    .today-red-ribbon {
+      position: absolute;
+      bottom: -8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112%;
+      max-width: clamp(160px, 13.6vw, 262px);
+      height: auto;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
     }
 
-    .day-folder:hover .folder-poly-frame {
-      background-color: var(--accent-color);
+    /* 僅在有排程卡牌 (>0) 時顯示的迷你計數貼紙，預設 0 張完全不顯示以保持畫面純淨 */
+    .day-count-pip {
+      position: absolute;
+      top: 0px;
+      left: 10%;
+      z-index: 7;
+      font-family: var(--font-mario);
+      font-size: 13px;
+      line-height: 1;
+      color: #ffffff;
+      background-color: var(--red-accent);
+      border: 2.5px solid #ffffff;
+      border-radius: 999px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 #000000;
+      pointer-events: none;
     }
 
-    .day-folder:hover .folder-sticker-tab {
-      background-color: var(--accent-color);
-      color: var(--header-bg);
-      transform: rotate(-1.5deg) scale(1.06);
+    .day-count-pip.has-items {
+      display: inline-flex;
     }
 
-    /* 今日資料夾標記 */
-    .day-folder.is-today .folder-poly-frame {
-      background-color: var(--accent-color);
+    /* 懸停與點選展開狀態 */
+    .day-folder:hover .day-sticker-inner {
+      transform: scale(1.08);
     }
 
-    .day-folder.is-today .folder-sticker-tab {
-      background-color: var(--accent-color);
-      color: var(--header-bg);
+    .schedule-container.is-expanded .day-folder:hover .day-sticker-inner {
+      transform: scale(0.74);
     }
 
-    /* 點選展開中的資料夾（反轉為強調色實心塊 + 粗黑內框） */
     .day-folder.active {
       animation-play-state: paused;
-      transform: translateY(-5px) scale(1.03) !important;
-      filter: drop-shadow(0 0 14px var(--accent-color)) drop-shadow(4px 6px 0px rgba(0, 0, 0, 0.95));
     }
 
-    .day-folder.active .folder-poly-frame {
-      background-color: #ffffff;
+    .day-folder.active .day-sticker-inner {
+      filter: drop-shadow(0 0 12px var(--accent-color));
     }
 
-    .day-folder.active .folder-poly-inner {
-      background-color: var(--accent-color);
+    .schedule-container.is-expanded .day-folder.active .day-sticker-inner {
+      transform: scale(0.76);
+      filter: drop-shadow(0 0 12px #ffffff);
     }
 
-    .day-folder.active .folder-sticker-tab {
-      background-color: var(--header-bg);
-      color: #ffffff;
-      border-color: #ffffff;
-    }
-
-    /* 拖曳卡帶經過資料夾時的接收高亮 */
-    .day-folder.drag-over {
-      transform: scale(1.06) !important;
-    }
-
-    .day-folder.drag-over .folder-poly-inner {
-      background-color: var(--accent-color) !important;
-    }
-
-    .day-folder.drag-over .folder-content-layer {
-      color: var(--header-bg) !important;
-    }
-
-    /* 資料夾內部資訊排版（Super Mario 64 字體日期 + 右下角 TAPE 數量） */
-    .folder-content-layer {
-      position: relative;
-      z-index: 4;
-      width: 100%;
-      height: 100%;
-      padding: 20px 14px 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      pointer-events: none;
-    }
-
-    .schedule-container.is-expanded .folder-content-layer {
-      padding: 15px 12px 10px 12px;
-    }
-
-    .day-folder.active .folder-content-layer {
-      color: var(--header-bg);
-    }
-
-    .folder-left-info {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-    }
-
-    .folder-date-num {
-      font-family: var(--font-mario);
-      font-size: clamp(38px, 3.8vw, 54px);
-      line-height: 0.92;
-      letter-spacing: 0.5px;
-      text-align: center;
-      text-shadow: 3px 4px 0px rgba(0, 0, 0, 0.8);
-    }
-
-    .day-folder.active .folder-date-num {
-      text-shadow: none;
-    }
-
-    .schedule-container.is-expanded .folder-date-num {
-      font-size: clamp(30px, 2.9vw, 42px);
-    }
-
-    /* 右下角卡帶計數標章 */
-    .folder-right-area {
-      position: absolute;
-      bottom: 8px;
-      right: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: flex-end;
-    }
-
-    .folder-count-badge {
-      font-family: var(--font-mario);
-      background-color: var(--accent-color) !important;
-      color: var(--header-bg) !important;
-      padding: 2px 8px 1px 8px;
-      font-size: 13px;
-      letter-spacing: 0.6px;
-      transform: skewX(-6deg);
-    }
-
-    .day-folder.active .folder-count-badge {
-      background-color: var(--header-bg) !important;
-      color: var(--accent-color) !important;
+    /* 拖曳卡帶經過日期時的接收高亮 */
+    .day-folder.drag-over .day-sticker-inner {
+      transform: scale(1.14) !important;
+      filter: drop-shadow(0 0 16px var(--accent-color)) !important;
     }
 
     /* 向下展開的單日時間表抽屜 */
@@ -722,7 +640,7 @@
       flex: 1 1 auto;
       max-height: 900px;
       opacity: 1;
-      margin-top: 6px;
+      margin: 6px 18px 0 18px;
       border-width: 2px;
       transform: translateY(0);
     }
@@ -822,6 +740,7 @@
       display: none;
       flex: 1 1 auto;
       overflow: auto;
+      margin: 0 18px;
       background-color: var(--header-bg);
       border: 2px solid #ffffff;
       box-shadow: 4px 4px 0px var(--header-bg);
@@ -969,8 +888,8 @@
       position: fixed;
       top: -9999px;
       left: -9999px;
-      width: 136px;
-      height: 192px;
+      width: 154px;
+      height: 224px;
       pointer-events: none;
       z-index: -1;
     }
@@ -979,8 +898,10 @@
       position: relative;
       bottom: 0;
       left: 0;
+      width: 154px;
+      height: 224px;
       transform: none !important;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7));
     }
 
     .spire-hand-fan {
@@ -993,10 +914,10 @@
     }
 
     .spire-card-slot {
-      width: 136px;
-      height: 136px;
+      width: clamp(134px, 9.5vw, 180px);
+      height: clamp(132px, 15.8vh, 182px);
       position: relative;
-      margin-left: var(--overlap, -22px);
+      margin-left: var(--overlap, -14px);
       cursor: grab;
       user-select: none;
       flex-shrink: 0;
@@ -1021,37 +942,100 @@
       cursor: grabbing;
     }
 
+    /* 44x64 復古 Pixel Art 行動塔羅卡容器（全向量像素外框＋內插畫＋底部銀灰名牌） */
     .spire-card-visual {
       position: absolute;
-      bottom: -62px;
+      bottom: clamp(-68px, -5.6vh, -44px);
       left: 0;
-      width: 136px;
-      height: 192px;
-      background-color: #ffffff;
-      border: 2px solid var(--header-bg);
-      border-radius: 12px;
-      box-shadow: -3px 5px 0px var(--header-bg), 0 8px 18px rgba(0, 0, 0, 0.55);
-      color: var(--header-bg);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px 10px 8px 10px;
+      width: clamp(134px, 9.5vw, 180px);
+      height: clamp(195px, 13.8vw, 262px);
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      color: #090915;
+      display: block;
       pointer-events: none;
       opacity: 1;
-      overflow: hidden;
+      overflow: visible;
       transform-origin: bottom center;
       transform: translateY(var(--arc-y, 0px)) rotate(var(--fan-rot, 0deg));
+      filter: drop-shadow(-3px 5px 0px rgba(0, 0, 0, 0.72));
       transition:
         transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.24s ease,
-        border-color 0.2s ease;
+        filter 0.22s ease;
     }
 
     .spire-card-slot:hover .spire-card-visual,
     .spire-card-slot.radial-open .spire-card-visual {
-      transform: translateY(-78px) rotate(0deg) scale(1.12) !important;
-      border-color: var(--header-bg);
-      box-shadow: 0 0 0 2.5px var(--accent-color), 0 14px 26px rgba(0, 0, 0, 0.85);
+      transform: translateY(-74px) rotate(0deg) scale(1.12) !important;
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.88));
+    }
+
+    .spire-card-slot.selected .spire-card-visual {
+      filter: drop-shadow(0 0 3px var(--accent-color)) drop-shadow(-3px 5px 0px rgba(0, 0, 0, 0.85));
+    }
+
+    .pixel-action-card-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+    }
+
+    .pixel-card-nameplate {
+      position: absolute;
+      left: 11.4%;
+      right: 11.4%;
+      top: 9.2%;
+      height: 15.6%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      text-align: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pixel-card-name-text {
+      font-family: var(--font-pixel), var(--font-card);
+      font-size: clamp(10px, 0.82vw, 14px);
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #090915;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .pixel-card-name-text.is-cjk {
+      font-family: var(--font-card);
+      font-size: clamp(10.5px, 0.84vw, 14px);
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.2px;
+      text-transform: none;
+    }
+
+    .forge-attr-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border: 1px solid #000000;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
 
     .spire-forge-popover {
@@ -1285,129 +1269,12 @@
       color: #ffffff;
     }
 
-    .monster-header-block {
-      position: relative;
-      z-index: 1;
-      text-align: left;
-      pointer-events: none;
-    }
-
-    .monster-task-title {
-      font-family: var(--font-card);
-      font-size: 13.5px;
-      font-weight: 900;
-      line-height: 1.12;
-      color: #000000;
-      letter-spacing: -0.2px;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .monster-sub-series {
-      font-family: "Arial Black", Impact, sans-serif;
-      font-size: 8px;
-      font-weight: 900;
-      line-height: 1.05;
-      color: #000000;
-      letter-spacing: 0.3px;
-      margin-top: 2px;
-      opacity: 0.88;
-    }
-
-    .monster-pixel-stage {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: -10px;
-      margin-bottom: -4px;
-    }
-
-    .monster-pixel-svg {
-      width: 92px;
-      height: 92px;
-      image-rendering: pixelated;
-      shape-rendering: crispEdges;
-      filter: drop-shadow(0px 3px 0px rgba(0, 0, 0, 0.14));
-    }
-
-    .monster-footer-row {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 4px;
-      padding-top: 2px;
-    }
-
-    .monster-logo-stamp {
-      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      font-size: 9px;
-      font-weight: 900;
-      font-style: italic;
-      color: #000000;
-      line-height: 1;
-      letter-spacing: -0.3px;
-      flex-shrink: 0;
-      background-color: rgba(255, 255, 255, 0.45);
-      border: 1.2px solid #000000;
-      border-radius: 4px;
-      padding: 1px 4px;
-    }
-
-    .monster-points-tag {
-      font-family: var(--font-ui);
-      font-size: 9.5px;
-      font-weight: 900;
-      line-height: 1;
-      color: #000000;
-      letter-spacing: 0.3px;
-      flex-shrink: 0;
-    }
-
     .spire-add-slot {
       cursor: pointer;
     }
 
-    .spire-add-visual {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .spire-add-slot:hover .spire-add-visual {
-      border-color: #000000;
-      background-color: #f7f4eb;
-    }
-
-    .spire-add-plus {
-      color: #000000;
-      font-size: 38px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-      transition: transform 0.2s;
-    }
-
-    .spire-add-slot:hover .spire-add-plus {
-      transform: scale(1.18);
-    }
-
-    .spire-add-label {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      color: #000000;
+    .spire-add-slot:hover .spire-card-visual {
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.88));
     }
 
     .tape-card {
@@ -1433,9 +1300,9 @@
       left: 2px;
       top: 2px;
       bottom: 2px;
-      width: 3px;
-      background: var(--header-bg);
-      opacity: 0.35;
+      width: 5px;
+      background: var(--card-accent, var(--header-bg));
+      opacity: 1;
     }
 
     .tape-card.passed-card {
@@ -1515,23 +1382,45 @@
 </head>
 <body>
 
-  <!-- 頂部列：展開資料夾後左上角慢慢浮現月份週次，右側為 TODAY、同步狀態與設定 -->
+  <!-- 頂部列：純黑頂列 + 右側日曆格圖示、TODAY 貼紙字、齒輪圖示 -->
   <header>
     <div class="header-corner-period" id="corner-period-display">
       <button class="corner-nav-btn" onclick="navigateMonth(-1)" title="上一月">◀</button>
-      <span id="corner-month-text">Nov.</span>
+      <span id="corner-month-text">DEC.</span>
       <button class="corner-nav-btn" onclick="navigateMonth(1)" title="下一月">▶</button>
-      <span style="opacity: 0.5; font-size: 16px;">/</span>
+      <span style="opacity: 0.7; font-size: 16px;">/</span>
       <button class="corner-nav-btn" onclick="navigateWeek(-1)" title="上一週">◀</button>
-      <span id="corner-week-text">week 3</span>
+      <span id="corner-week-text">WEEK 1</span>
       <button class="corner-nav-btn" onclick="navigateWeek(1)" title="下一週">▶</button>
     </div>
 
     <div class="header-right-group">
-      <button class="secondary" id="btn-toggle-week-view" onclick="toggleWeekViewMode()">📅 整週日程</button>
-      <button class="accent" onclick="jumpToCurrentDate()">TODAY</button>
-      <div class="lock-status" id="sync-status">[SYNC: LOCAL DATA PERSISTED]</div>
-      <button class="icon-btn" onclick="toggleSettingsModal(event)" title="COLOR & SYNC CONFIG">⚙</button>
+      <!-- 整週日程切換日曆圖示（依原圖 61x47 精準透視：左側近直、右側內收、底邊右傾、寬中欄與窄底列 3x3 白格） -->
+      <button class="header-graphic-btn week-btn" id="btn-toggle-week-view" onclick="toggleWeekViewMode()" title="整週日程 / 切換視圖">
+        <svg viewBox="0 0 64 50" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
+          <polygon class="cal-outer" points="6.5,5.5 56.5,8.5 49.5,43.5 8.5,37.5" fill="#000000" stroke="#ffffff" stroke-width="8.5" stroke-linejoin="round" paint-order="stroke fill"/>
+          <polygon points="9.5,15.5 51.5,18.5 47.5,40.5 10.5,36.5" fill="#ffffff"/>
+          <line x1="9.2" y1="22.8" x2="51.2" y2="25.8" stroke="#000000" stroke-width="2.1"/>
+          <line x1="9.6" y1="30.8" x2="49.6" y2="34.8" stroke="#000000" stroke-width="2.1"/>
+          <line x1="21.0" y1="15.4" x2="21.0" y2="38.2" stroke="#000000" stroke-width="2.1"/>
+          <line x1="39.5" y1="16.8" x2="36.0" y2="39.8" stroke="#000000" stroke-width="2.1"/>
+        </svg>
+      </button>
+
+      <!-- TODAY 貼紙字按鈕（依原圖 106x30 精準字級 25.6 與 11px 厚白底雲，維持 T/O/D 清晰間距與內孔純白） -->
+      <button class="header-graphic-btn today-btn" onclick="jumpToCurrentDate()" title="跳回今天">
+        <svg viewBox="0 0 112 34" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
+          <text x="56" y="26.5" text-anchor="middle" font-family="'Super Mario 256', 'Luckiest Guy', Impact, sans-serif" font-size="25.6" letter-spacing="0.3" fill="#ffffff" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">TODAY</text>
+          <text x="56" y="26.5" text-anchor="middle" font-family="'Super Mario 256', 'Luckiest Guy', Impact, sans-serif" font-size="25.6" letter-spacing="0.3" fill="#000000">TODAY</text>
+        </svg>
+      </button>
+
+      <!-- 6 齒圓胖粗白描邊齒輪設定按鈕（依原圖 37x39 精準厚齒＋真正鏤空中心白環） -->
+      <button class="header-graphic-btn gear-btn" onclick="toggleSettingsModal(event)" title="COLOR & SYNC CONFIG">
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
+          <path fill-rule="evenodd" d="M 18.90 11.55 L 18.73 7.26 L 25.27 7.26 L 25.10 11.55 A 10.9 10.9 0 0 1 29.50 14.09 L 33.13 11.80 L 36.40 17.46 L 32.60 19.46 A 10.9 10.9 0 0 1 32.60 24.54 L 36.40 26.54 L 33.13 32.20 L 29.50 29.91 A 10.9 10.9 0 0 1 25.10 32.45 L 25.27 36.74 L 18.73 36.74 L 18.90 32.45 A 10.9 10.9 0 0 1 14.50 29.91 L 10.87 32.20 L 7.60 26.54 L 11.40 24.54 A 10.9 10.9 0 0 1 11.40 19.46 L 7.60 17.46 L 10.87 11.80 L 14.50 14.09 Z M 27.70 22 A 5.7 5.7 0 1 0 16.30 22 A 5.7 5.7 0 1 0 27.70 22 Z" fill="#000000" stroke="#ffffff" stroke-width="6.8" stroke-linejoin="round" paint-order="stroke fill"/>
+        </svg>
+      </button>
     </div>
 
     <!-- 齒輪設定彈窗 -->
@@ -1557,6 +1446,10 @@
         <span>強調系統 (HERO / FOCUS)</span>
         <input type="color" id="picker-accent" value="#a8b090" onchange="updateThemeColor('--accent-color', this.value)" />
       </div>
+      <div class="color-picker-row">
+        <span>標記紅色系 (RED ACCENT)</span>
+        <input type="color" id="picker-red" value="#a80008" onchange="updateThemeColor('--red-accent', this.value)" />
+      </div>
 
       <!-- Google 雲端硬碟自動同步面板 -->
       <div class="google-sync-section">
@@ -1564,6 +1457,7 @@
           <span>GOOGLE DRIVE SYNC</span>
           <span id="auto-login-badge" style="color: #888; font-size: 9px;">AUTO-LOGIN: OFF</span>
         </label>
+        <div class="lock-status" id="sync-status">[SYNC: LOCAL DATA PERSISTED]</div>
         <input type="text" id="google-client-id" placeholder="OAuth Client ID..." onchange="handleSaveClientId(this.value)" />
         <div style="display: flex; gap: 4px; margin-top: 4px;">
           <button id="btn-gdrive-auth" class="accent" style="flex: 2;" onclick="handleAuthGoogleDrive()">登入 GOOGLE</button>
@@ -1574,30 +1468,12 @@
     </div>
   </header>
 
-  <!-- 漂浮資料夾波動帶 + 中央 Mario 64 月份週次大標題 + 向下展開單日日程容器 -->
+  <!-- 漂浮日期波動帶 + 中央 Mario 256 月份週次大標題 + 向下展開單日日程容器 -->
   <div class="schedule-container" id="schedule-container" onclick="deselectCard(event)">
 
-    <!-- 未展開時位於上方中央的 Super Mario 64 大標題區（點開資料夾時會淡出並往左上移動） -->
+    <!-- 未展開時位於上方中央的 Super Mario 256 貼紙大標題區（統一 SVG 座標鎖定 DEC. / WEEK 1 / 四向箭頭精準比例與間距） -->
     <div class="hero-center-stage" id="hero-center-stage" onclick="event.stopPropagation()">
-      <div class="mario-month-row">
-        <button class="mario-arrow-btn" onclick="navigateMonth(-1)" title="上一月">
-          <svg width="19" height="21" viewBox="0 0 24 24"><path d="M17 4.5 L6.5 12 L17 19.5 Z"/></svg>
-        </button>
-        <div class="mario-month-text" id="hero-month-text">Nov<span class="mario-month-dot">.</span></div>
-        <button class="mario-arrow-btn" onclick="navigateMonth(1)" title="下一月">
-          <svg width="19" height="21" viewBox="0 0 24 24"><path d="M7 4.5 L17.5 12 L7 19.5 Z"/></svg>
-        </button>
-      </div>
-      <div class="mario-week-label">week</div>
-      <div class="mario-week-row">
-        <button class="mario-arrow-btn" onclick="navigateWeek(-1)" title="上一週">
-          <svg width="17" height="19" viewBox="0 0 24 24"><path d="M17 4.5 L6.5 12 L17 19.5 Z"/></svg>
-        </button>
-        <div class="mario-week-num" id="hero-week-num">3</div>
-        <button class="mario-arrow-btn" onclick="navigateWeek(1)" title="下一週">
-          <svg width="17" height="19" viewBox="0 0 24 24"><path d="M7 4.5 L17.5 12 L7 19.5 Z"/></svg>
-        </button>
-      </div>
+      <div class="hero-stage-host" id="hero-stage-host"></div>
     </div>
 
     <!-- 21 日連續鍊條波動漂浮資料夾列（按住左右拖動可無縫滑動切換上下週次） -->
@@ -1667,16 +1543,52 @@
       "19:00", "20:00", "21:00", "22:00", "23:00"
     ];
     const DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-    const MONTH_ABBR = ["Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
+    const DAY_FULL_NAMES = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+    const MONTH_ABBR = ["JAN.", "FEB.", "MAR.", "APR.", "MAY.", "JUN.", "JUL.", "AUG.", "SEP.", "OCT.", "NOV.", "DEC."];
 
-    const CARD_ATTRIBUTES = {
-      study: { label: "學習" },
-      fun:   { label: "娛樂" },
-      work:  { label: "工作" },
-      life:  { label: "生活" },
-      sport: { label: "運動" },
-      art:   { label: "創作" }
-    };
+    function parseHexColor(hex) {
+      let c = hex.replace("#", "");
+      if (c.length === 3) c = c.split("").map(x => x + x).join("");
+      const num = parseInt(c, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("");
+    }
+
+    function lightenColor(hex, percent) {
+      try {
+        const { r, g, b } = parseHexColor(hex);
+        const amt = Math.round(255 * (percent / 100));
+        return rgbToHex(r + amt, g + amt, b + amt);
+      } catch (e) {
+        return hex;
+      }
+    }
+
+    function darkenColor(hex, percent) {
+      try {
+        const { r, g, b } = parseHexColor(hex);
+        const amt = Math.round(255 * (percent / 100));
+        return rgbToHex(r - amt, g - amt, b - amt);
+      } catch (e) {
+        return hex;
+      }
+    }
+
+    function getCardAttributes() {
+      const accent = state.theme["--accent-color"] || "#a8b090";
+
+      return {
+        work:  { label: "工作", tarot: "explore", altTarot: "use",  color: accent },
+        study: { label: "學習", tarot: "speak",   altTarot: "use",  color: accent },
+        sport: { label: "運動", tarot: "force",   altTarot: "force",color: accent },
+        fun:   { label: "娛樂", tarot: "react",   altTarot: "hide", color: accent },
+        life:  { label: "生活", tarot: "move",    altTarot: "hide", color: accent },
+        art:   { label: "創作", tarot: "seduce",  altTarot: "react",color: accent }
+      };
+    }
 
     const QUICK_TRANSLATE_DICT = {
       "英文": "ENGLISH",
@@ -1774,7 +1686,8 @@
         "--bg-color": "#002be8",
         "--grid-alt-color": "#000000",
         "--header-bg": "#000000",
-        "--accent-color": "#a8b090"
+        "--accent-color": "#a8b090",
+        "--red-accent": "#a80008"
       },
       cards: {}
     };
@@ -2224,6 +2137,7 @@
           if (!state.theme["--grid-alt-color"]) state.theme["--grid-alt-color"] = "#000000";
           if (!state.theme["--header-bg"]) state.theme["--header-bg"] = "#000000";
           if (!state.theme["--accent-color"]) state.theme["--accent-color"] = "#a8b090";
+          if (!state.theme["--red-accent"]) state.theme["--red-accent"] = "#a80008";
         } catch (e) {
           console.error("LOAD ERROR", e);
         }
@@ -2262,6 +2176,12 @@
       if (document.getElementById("picker-grid-alt")) document.getElementById("picker-grid-alt").value = state.theme["--grid-alt-color"] || "#000000";
       if (document.getElementById("picker-header")) document.getElementById("picker-header").value = state.theme["--header-bg"] || "#000000";
       if (document.getElementById("picker-accent")) document.getElementById("picker-accent").value = state.theme["--accent-color"] || "#a8b090";
+      if (document.getElementById("picker-red")) document.getElementById("picker-red").value = state.theme["--red-accent"] || "#a80008";
+
+      for (const k in PIXEL_TAROT_SVG_CACHE) {
+        delete PIXEL_TAROT_SVG_CACHE[k];
+      }
+      renderAllCards();
     }
 
     function getMonday(d) {
@@ -2278,12 +2198,40 @@
       return `${year}-${month}-${day}`;
     }
 
+    function getWeekPeriodInfo(weekDates) {
+      // 規則：只要該週（週一至週日）碰到任一月份的 1 號，該週即歸屬該月並算作 WEEK 1
+      const firstOfMonth = weekDates.find(d => d.getDate() === 1);
+      if (firstOfMonth) {
+        return {
+          year: firstOfMonth.getFullYear(),
+          month: firstOfMonth.getMonth(),
+          weekOfMonth: 1
+        };
+      }
+      const mon = weekDates[0];
+      const year = mon.getFullYear();
+      const month = mon.getMonth();
+      const week1Monday = getMonday(new Date(year, month, 1));
+      const diffDays = Math.round(
+        (Date.UTC(year, month, mon.getDate()) -
+          Date.UTC(week1Monday.getFullYear(), week1Monday.getMonth(), week1Monday.getDate())) / 86400000
+      );
+      return {
+        year,
+        month,
+        weekOfMonth: Math.floor(diffDays / 7) + 1
+      };
+    }
+
     function getWeekOfMonth(date) {
-      const firstDayOfMonth = new Date(date.getFullYear(), date.getMonth(), 1);
-      let firstMondayOffset = firstDayOfMonth.getDay() - 1;
-      if (firstMondayOffset === -1) firstMondayOffset = 6;
-      const dayOfMonth = date.getDate();
-      return Math.ceil((dayOfMonth + firstMondayOffset) / 7);
+      const monday = getMonday(date);
+      const weekDates = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        weekDates.push(d);
+      }
+      return getWeekPeriodInfo(weekDates).weekOfMonth;
     }
 
     function isSlotPassed(slotId) {
@@ -2337,7 +2285,15 @@
     }
 
     function navigateMonth(direction) {
-      currentAnchorDate.setMonth(currentAnchorDate.getMonth() + direction);
+      const baseWeek = displayedWeekDates.length === 7
+        ? displayedWeekDates
+        : Array.from({ length: 7 }, (_, i) => {
+            const d = getMonday(currentAnchorDate);
+            d.setDate(d.getDate() + i);
+            return d;
+          });
+      const currentPeriod = getWeekPeriodInfo(baseWeek);
+      currentAnchorDate = new Date(currentPeriod.year, currentPeriod.month + direction, 1);
       if (expandedDateKey && displayedWeekDates.length === 7) {
         const prevIdx = displayedWeekDates.findIndex(d => formatDateKey(d) === expandedDateKey);
         updateWeekTimeline(prevIdx >= 0 ? prevIdx : 0);
@@ -2355,13 +2311,132 @@
       isWeekViewMode = !isWeekViewMode;
       const btn = document.getElementById("btn-toggle-week-view");
       if (btn) {
-        btn.textContent = isWeekViewMode ? "📂 資料夾模式" : "📅 整週日程";
-        btn.classList.toggle("accent", isWeekViewMode);
-        btn.classList.toggle("secondary", !isWeekViewMode);
+        btn.classList.toggle("active-mode", isWeekViewMode);
       }
       renderExpandedDrawer();
       renderWeekMatrix();
       renderAllCards();
+    }
+
+    function buildHeroStageSvg(monthBase, weekOfMonth) {
+      const letters = monthBase.toUpperCase().split("");
+      const c0 = letters[0] || "D";
+      const c1 = letters[1] || "E";
+      const c2 = letters[2] || "C";
+      const font = "'Super Mario 256', 'Luckiest Guy', Impact, sans-serif";
+
+      /* 依原圖精準像素量測（282x221 座標系）：
+         逐字疊加（黑外框 24 -> 白邊 13 -> 黑字），使 E 壓在 D 上、C 壓在 E 上、句點「.」壓在 C 右下角，
+         並自動產生 D 內孔中心微黑點、C 內彎微黑紋與句點厚白環＋粗黑外框 */
+      const isWideFirst = c0 === "M" || c0 === "W";
+      const heroChars = [
+        { ch: c0,  x: isWideFirst ? 86 : 90,  y: isWideFirst ? 127 : 131, size: isWideFirst ? 96 : 114, rot: -17, px: 90,  py: 89 },
+        { ch: c1,  x: 145,                    y: 129,                     size: 81,                     rot: -1,  px: 145, py: 99 },
+        { ch: c2,  x: 197,                    y: 134,                     size: 70,                     rot: 24,  px: 197, py: 108 },
+        { ch: ".", x: 221,                    y: 146,                     size: 61,                     rot: 0,   px: 221, py: 141 }
+      ];
+
+      const monthLayers = heroChars.map((c) => {
+        const tf = c.rot ? ` transform="rotate(${c.rot} ${c.px} ${c.py})"` : "";
+        return `
+          <g>
+            <text x="${c.x}" y="${c.y}" text-anchor="middle" font-family="${font}" font-size="${c.size}" fill="#000000" stroke="#000000" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"${tf}>${c.ch}</text>
+            <text x="${c.x}" y="${c.y}" text-anchor="middle" font-family="${font}" font-size="${c.size}" fill="#ffffff" stroke="#ffffff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"${tf}>${c.ch}</text>
+            <text x="${c.x}" y="${c.y}" text-anchor="middle" font-family="${font}" font-size="${c.size}" fill="#000000"${tf}>${c.ch}</text>
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <svg class="hero-stage-svg" viewBox="12 20 262 182" xmlns="http://www.w3.org/2000/svg">
+          <!-- 月份切換左箭頭（純黑底＋純白描邊，精準斜角緊貼 D 左下角） -->
+          <g class="hero-arrow-btn" role="button" tabindex="0" onclick="navigateMonth(-1)">
+            <title>上一月</title>
+            <circle cx="34" cy="142" r="20" fill="transparent"/>
+            <path class="hero-arrow-shape" d="M 35 132 L 24 145 L 42 149 Z" fill="#000000" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"/>
+          </g>
+
+          <!-- 月份逐字疊加貼紙主體（D -> E -> C -> .） -->
+          ${monthLayers}
+
+          <!-- 月份切換右箭頭（與左箭頭鏡像，緊貼句點右側） -->
+          <g class="hero-arrow-btn" role="button" tabindex="0" onclick="navigateMonth(1)">
+            <title>下一月</title>
+            <circle cx="253" cy="142" r="20" fill="transparent"/>
+            <path class="hero-arrow-shape" d="M 250 132 L 262 145 L 245 149 Z" fill="#000000" stroke="#ffffff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"/>
+          </g>
+
+          <!-- 週次切換左箭頭（較小尺寸、略低於 WEEK 底緣） -->
+          <g class="hero-arrow-btn" role="button" tabindex="0" onclick="navigateWeek(-1)">
+            <title>上一週</title>
+            <circle cx="73" cy="186" r="16" fill="transparent"/>
+            <path class="hero-arrow-shape" d="M 74 181.5 L 68.5 188.5 L 77.5 190.5 Z" fill="#000000" stroke="#ffffff" stroke-width="10.5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"/>
+          </g>
+
+          <!-- WEEK 與週次數字（保留清晰白邊藍縫間距，無最外層黑框） -->
+          <g>
+            <text x="129" y="185" text-anchor="middle" font-family="${font}" font-size="25.6" fill="#ffffff" stroke="#ffffff" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round">WEEK</text>
+            <text x="129" y="185" text-anchor="middle" font-family="${font}" font-size="25.6" fill="#000000">WEEK</text>
+            <text x="191" y="185" text-anchor="middle" font-family="${font}" font-size="25.6" fill="#ffffff" stroke="#ffffff" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round">${weekOfMonth}</text>
+            <text x="191" y="185" text-anchor="middle" font-family="${font}" font-size="25.6" fill="#000000">${weekOfMonth}</text>
+          </g>
+
+          <!-- 週次切換右箭頭（與左週箭頭鏡像） -->
+          <g class="hero-arrow-btn" role="button" tabindex="0" onclick="navigateWeek(1)">
+            <title>下一週</title>
+            <circle cx="220" cy="186" r="16" fill="transparent"/>
+            <path class="hero-arrow-shape" d="M 218 181.5 L 224.5 188.5 L 215.5 190.5 Z" fill="#000000" stroke="#ffffff" stroke-width="10.5" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function buildDayNumberSvg(dayNum, dayIdx) {
+      /* 參照無背景原圖：巨型數字具備粗黑外框 -> 厚白貼紙層 -> 純黑內填；雙位數逐字疊加使第二位數黑外框壓在第一位數上方 */
+      const font = "'Super Mario 256', 'Luckiest Guy', Impact, sans-serif";
+      const str = String(dayNum);
+      const singleRots = [-10, 3, -10, 4, -1, -1, 2];
+
+      if (str.length === 2) {
+        const d1 = str[0];
+        const d2 = str[1];
+        return `
+          <svg class="day-num-svg" viewBox="0 0 212 188" xmlns="http://www.w3.org/2000/svg">
+            <!-- 第一位數（左傾略大） -->
+            <g>
+              <text x="74" y="144" text-anchor="middle" font-family="${font}" font-size="144" fill="#000000" stroke="#000000" stroke-width="44" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-11 74 90)">${d1}</text>
+              <text x="74" y="144" text-anchor="middle" font-family="${font}" font-size="144" fill="#ffffff" stroke="#ffffff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-11 74 90)">${d1}</text>
+              <text x="74" y="144" text-anchor="middle" font-family="${font}" font-size="144" fill="#000000" transform="rotate(-11 74 90)">${d1}</text>
+            </g>
+            <!-- 第二位數疊加在前（帶獨立黑外框切開白邊） -->
+            <g>
+              <text x="140" y="164" text-anchor="middle" font-family="${font}" font-size="104" fill="#000000" stroke="#000000" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" transform="rotate(9 140 124)">${d2}</text>
+              <text x="140" y="164" text-anchor="middle" font-family="${font}" font-size="104" fill="#ffffff" stroke="#ffffff" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" transform="rotate(9 140 124)">${d2}</text>
+              <text x="140" y="164" text-anchor="middle" font-family="${font}" font-size="104" fill="#000000" transform="rotate(9 140 124)">${d2}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      const rot = singleRots[dayIdx] || 0;
+      return `
+        <svg class="day-num-svg" viewBox="0 0 212 188" xmlns="http://www.w3.org/2000/svg">
+          <text x="106" y="150" text-anchor="middle" font-family="${font}" font-size="148" fill="#000000" stroke="#000000" stroke-width="44" stroke-linejoin="round" stroke-linecap="round" transform="rotate(${rot} 106 96)">${str}</text>
+          <text x="106" y="150" text-anchor="middle" font-family="${font}" font-size="148" fill="#ffffff" stroke="#ffffff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" transform="rotate(${rot} 106 96)">${str}</text>
+          <text x="106" y="150" text-anchor="middle" font-family="${font}" font-size="148" fill="#000000" transform="rotate(${rot} 106 96)">${str}</text>
+        </svg>
+      `;
+    }
+
+    function buildWeekdaySvg(dayFullName) {
+      /* 參照無背景原圖：星期全稱統一字級，純黑字＋純白貼紙描邊，無最外層黑描邊 */
+      const font = "'Super Mario 256', 'Luckiest Guy', Impact, sans-serif";
+      return `
+        <svg class="day-weekday-svg" viewBox="0 0 264 46" xmlns="http://www.w3.org/2000/svg">
+          <text x="132" y="34" text-anchor="middle" font-family="${font}" font-size="29.5" letter-spacing="-0.6" fill="#ffffff" stroke="#ffffff" stroke-width="11.5" stroke-linejoin="round" stroke-linecap="round">${dayFullName}</text>
+          <text x="132" y="34" text-anchor="middle" font-family="${font}" font-size="29.5" letter-spacing="-0.6" fill="#000000">${dayFullName}</text>
+        </svg>
+      `;
     }
 
     function updateWeekTimeline(targetSelectMode = null) {
@@ -2374,16 +2449,15 @@
         displayedWeekDates.push(d);
       }
 
-      const midWeek = displayedWeekDates[3];
-      const monthAbbr = MONTH_ABBR[midWeek.getMonth()];
+      const period = getWeekPeriodInfo(displayedWeekDates);
+      const monthAbbr = MONTH_ABBR[period.month];
       const monthBase = monthAbbr.replace(".", "");
-      const weekOfMonth = getWeekOfMonth(midWeek);
+      const weekOfMonth = period.weekOfMonth;
 
-      document.getElementById("hero-month-text").innerHTML = `${monthBase}<span class="mario-month-dot">.</span>`;
-      document.getElementById("hero-week-num").textContent = String(weekOfMonth);
+      document.getElementById("hero-stage-host").innerHTML = buildHeroStageSvg(monthBase, weekOfMonth);
 
       document.getElementById("corner-month-text").textContent = monthAbbr;
-      document.getElementById("corner-week-text").textContent = `week ${weekOfMonth}`;
+      document.getElementById("corner-week-text").textContent = `WEEK ${weekOfMonth}`;
 
       if (targetSelectMode === "today") {
         const todayStr = formatDateKey(new Date());
@@ -2401,13 +2475,13 @@
       renderAllCards();
     }
 
-    /* 渲染 21 日（上一週 + 本週 + 下一週）不規則四邊形連續鍊條資料夾列 */
+    /* 渲染 21 日（上一週 + 本週 + 下一週）巨型貼紙數字與完整星期名稱波動列 */
     function renderFolderWave() {
       const waveRow = document.getElementById("folder-wave-row");
       waveRow.innerHTML = "";
 
       const todayStr = formatDateKey(new Date());
-      const waveOffsets = [-7, 4, -5, 7, -4, 5, -6];
+      const waveOffsetsVh = [1.1, -2.3, 2.6, -4.4, 3.6, -2.5, 2.6];
       const monday = getMonday(currentAnchorDate);
 
       for (let offset = -7; offset < 14; offset++) {
@@ -2416,34 +2490,36 @@
         const dayIdx = ((offset % 7) + 7) % 7;
 
         const dateKey = formatDateKey(d);
-        const mmdd = `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+        const dayNum = d.getDate();
         const dayCardsCount = Object.values(state.cards).filter(c => c.slot && c.slot.startsWith(dateKey + "_")).length;
         const isToday = dateKey === todayStr;
         const isOpen = dateKey === expandedDateKey;
 
         const folder = document.createElement("div");
-        folder.className = `day-folder poly-v${dayIdx}`;
+        folder.className = "day-folder";
         folder.dataset.dateKey = dateKey;
 
-        folder.style.setProperty("--base-y", `${waveOffsets[dayIdx]}px`);
+        folder.style.setProperty("--base-y", `${waveOffsetsVh[dayIdx]}vh`);
         folder.style.animationDelay = `${dayIdx * -0.45}s`;
 
         if (isToday) folder.classList.add("is-today");
         if (isOpen) folder.classList.add("active");
 
-        const stickerText = isToday ? `★ ${DAY_NAMES[dayIdx]}` : DAY_NAMES[dayIdx];
+        const todayAccentsHtml = isToday ? `
+          <svg class="today-red-star" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="34,2 41,23 63,24 45,36 51,58 33,44 15,57 21,35 4,23 26,22" fill="var(--red-accent)" transform="rotate(14 33 32)"/>
+          </svg>
+          <svg class="today-red-ribbon" viewBox="0 0 250 80" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="2,48 196,8 248,25 162,74" fill="var(--red-accent)"/>
+          </svg>
+        ` : "";
 
         folder.innerHTML = `
-          <div class="folder-poly-frame"></div>
-          <div class="folder-poly-inner"></div>
-          <div class="folder-sticker-tab">${stickerText}</div>
-          <div class="folder-content-layer">
-            <div class="folder-left-info">
-              <div class="folder-date-num">${mmdd}</div>
-            </div>
-            <div class="folder-right-area">
-              <div class="folder-count-badge">${dayCardsCount} TAPE</div>
-            </div>
+          <div class="day-sticker-inner">
+            ${todayAccentsHtml}
+            <div class="day-count-pip ${dayCardsCount > 0 ? "has-items" : ""}">${dayCardsCount}</div>
+            ${buildDayNumberSvg(dayNum, dayIdx)}
+            ${buildWeekdaySvg(DAY_FULL_NAMES[dayIdx])}
           </div>
         `;
 
@@ -2570,9 +2646,7 @@
           isWeekViewMode = false;
           const btn = document.getElementById("btn-toggle-week-view");
           if (btn) {
-            btn.textContent = "📅 整週日程";
-            btn.classList.remove("accent");
-            btn.classList.add("secondary");
+            btn.classList.remove("active-mode");
           }
           expandedDateKey = dateKey;
           renderFolderWave();
@@ -2666,12 +2740,15 @@
         openForgePopover("edit", card.id);
       };
 
+      const attrInfo = getCardAttributes()[card.attr] || getCardAttributes().study;
+      div.style.setProperty("--card-accent", attrInfo.color);
+
       const titleSpan = document.createElement("span");
       titleSpan.textContent = card.text;
 
       const metaTag = document.createElement("div");
       metaTag.className = "card-meta-code";
-      metaTag.textContent = passed ? "PASS" : card.id.slice(-4);
+      metaTag.textContent = passed ? "PASS" : attrInfo.label;
 
       div.appendChild(titleSpan);
       div.appendChild(metaTag);
@@ -2689,441 +2766,419 @@
       });
     }
 
-    const PIXEL_MONSTER_ROSTER = [
-      {
-        name: "Flying Geometry.",
-        bg: "#ffffff",
-        pal: { K: "#111111", W: "#ffffff", B: "#333333", R: "#d94e4e", Y: "#ffdf00" },
-        grid: [
-          "......Y.......",
-          "......K.......",
-          "....KKK.......",
-          "...KBBBK.KK...",
-          "..KBBBBBKBBK..",
-          ".KWWKWWKBBBBK.",
-          ".KWKWWKKBBBBBK",
-          ".KKKKKKKKRRRRK",
-          "..KBBBBBBKKKK.",
-          "...KBBBBBK....",
-          "...KK...KK....",
-          "..KWWK.KWWK...",
-          "..KKKK.KKKK...",
-          ".............."
-        ]
-      },
-      {
-        name: "Crimson Eyes Ghost.",
-        bg: "#12b5ff",
-        pal: { K: "#111111", W: "#ffffff", R: "#ff2a3c", Y: "#ffd400", C: "#7ce8ff" },
-        grid: [
-          "....KYKYK.....",
-          "....KYYYK.....",
-          ".KK.KKKKK.KK..",
-          ".KWKRRRRRKWK..",
-          "..KRRRRRRRK...",
-          ".KRRWKWKWKRRK.",
-          ".KRRRRRRRRRRK.",
-          "K.KRRRRRRRRK.K",
-          "K..KKKKKKKK..K",
-          "K...KRRRRK...K",
-          "K...KYYYYK...K",
-          ".C..KYYYYK....",
-          "C.C.KK..KK....",
-          ".C.KKK..KKK..."
-        ]
-      },
-      {
-        name: "Rejoice Mask Ball.",
-        bg: "#ffe600",
-        pal: { K: "#111111", W: "#ffffff", O: "#ff9933" },
-        grid: [
-          "....KKKKKK....",
-          "..KKWWWWWWKK..",
-          ".KWWWWWWWWWWK.",
-          "KWWKWWKWWWWWWK",
-          "KWOOOKWWWWWWWK",
-          "KOOOOOKWWWWWWK",
-          ".KOOOKWWWWWWK.",
-          "..KKKWWWWWWK..",
-          "....KKKKKK....",
-          "....K....K....",
-          "....KWWWWK....",
-          "...KWWKWWWK...",
-          "....KWWWWK....",
-          "....KK..KK...."
-        ]
-      },
-      {
-        name: "Separated Sausage Freak.",
-        bg: "#ff333b",
-        pal: { K: "#111111", W: "#ffffff", B: "#38b6ff", G: "#555555", Y: "#ffe600" },
-        grid: [
-          ".....KKKKK....",
-          "....KBBBBBK...",
-          "...KBBWKWBBK..",
-          "...KBBWKWBBK..",
-          "....KBBBBBK...",
-          ".Y...KKKKK....",
-          "K.K....K......",
-          "KGK..KKKKK....",
-          "KGKKKBBBBBK...",
-          "KKK.KBBBBBBK..",
-          ".....KBBBBK...",
-          ".....KK..KK...",
-          "....KBBK..KK..",
-          "....KKKK......"
-        ]
-      },
-      {
-        name: "Three Green Beans.",
-        bg: "#ffe600",
-        pal: { K: "#111111", W: "#ffffff", G: "#4cd137", P: "#b53471" },
-        grid: [
-          "....KK........",
-          "...KPPK.......",
-          "...KGGGK......",
-          "..KGGWKWK.....",
-          "...KGGGK......",
-          "..KGGGGGK.....",
-          "..KGGGGGK.....",
-          "..KGGWKWK.....",
-          "..KGGGGGK.....",
-          "...KGGGK......",
-          "...KK.KK......",
-          "..KWWK.KK.....",
-          "..KKKK.KWWK...",
-          ".......KKKK..."
-        ]
-      },
-      {
-        name: "Blue Rabbit Ball.",
-        bg: "#b8b8b8",
-        pal: { K: "#111111", W: "#ffffff", R: "#ff2e3b", Y: "#ffd400" },
-        grid: [
-          "...KK.KK......",
-          "..KRRKRRK.....",
-          "..KRRKRRK.KYK.",
-          "..KRRRRRKKKK..",
-          "..KWWKWWKRRK..",
-          "..KRRRRRRRRK..",
-          "..KRRRRRRRRKK.",
-          "..KWWWWWWWWK..",
-          "..KWWWWWWWWKK.",
-          "..KRRRRRRRRK..",
-          "...KRRRRRRK...",
-          "...KK...KK....",
-          "..KRRK.KRRK...",
-          "..KKKK.KKKK..."
-        ]
-      },
-      {
-        name: "Fashion Icon Mr Eyes.",
-        bg: "#ffffff",
-        pal: { K: "#111111", W: "#ffffff", Y: "#ffd400" },
-        grid: [
-          "......K.......",
-          "..K...K...K...",
-          "..KK.KKK.KK...",
-          "...KKKKKKK....",
-          "..KKKKKKKKK...",
-          ".KKKKWWKKKKK..",
-          ".KKKWKKWKKKKY.",
-          ".KKKKWWKKKKK..",
-          "..KKKKKKKKK...",
-          ".K.KK...KK.K..",
-          ".K.KWK.KWK.K..",
-          "...KWK.KWK....",
-          "..KKWK.KWKK...",
-          "..KKKK.KKKK..."
-        ]
-      },
-      {
-        name: "Green Shit Stool.",
-        bg: "#12b5ff",
-        pal: { K: "#111111", W: "#ffffff", Y: "#ffd400", G: "#4cd137" },
-        grid: [
-          "......W.......",
-          ".....KKK......",
-          "....KGGGK.....",
-          "...KYYYYYK....",
-          "..KGGGGGGGK...",
-          ".KYYYYYYYYYK..",
-          "KYYWKWKWKWYYK.",
-          "KYYYYYYYYYYYK.",
-          ".KKKKKKKKKKK..",
-          "...KYYYYYK....",
-          "..KKYYYYYKK...",
-          "....K...K.....",
-          "...KWWK.KWWK..",
-          "...KKKK.KKKK.."
-        ]
-      },
-      {
-        name: "Four Hands Bluestar.",
-        bg: "#ff333b",
-        pal: { K: "#111111", W: "#ffffff", B: "#29b6f6" },
-        grid: [
-          "....K...K.....",
-          ".KK.KB.BK.KK..",
-          "KBBKKBBBKKBBK.",
-          ".KKBBBBBBBKK..",
-          "..KBBWKWBBK...",
-          ".KKBBBBBBBKK..",
-          "KBBKBBBBBKBBK.",
-          ".KK.KBBBK.KK..",
-          "....KBBBK.....",
-          "....KK.KK.....",
-          "....KB.BK.....",
-          "...KWWKWWK....",
-          "..KWWWWWWWK...",
-          "..KKKKKKKKK..."
-        ]
-      },
-      {
-        name: "Snowman Clown.",
-        bg: "#12b5ff",
-        pal: { K: "#111111", W: "#ffffff", R: "#d63031", O: "#ff7675", B: "#5d4037" },
-        grid: [
-          "..B.KKKKK.B...",
-          ".BBKRRRRRKBB..",
-          "...KKKKKKK....",
-          "...KWWKWWK....",
-          ".OOKWWWWWK....",
-          "...KRRRRRK....",
-          "..KWWWWWWWK...",
-          ".KWWWWKWWWWK..",
-          "K.KWWWKWWWK.K.",
-          "K.KWWWWWWWK.K.",
-          "...KWWWWWK....",
-          "....KKKKK.....",
-          "...KKKKKKK....",
-          ".............."
-        ]
-      },
-      {
-        name: "West Fish Cowboy.",
-        bg: "#ffe600",
-        pal: { K: "#111111", W: "#ffffff", R: "#e15f41", B: "#8c6239", G: "#596275" },
-        grid: [
-          ".....KKKKK....",
-          "....KBBBBBK...",
-          "..KKKKKKKKKK..",
-          ".KRRRRRRRRRRKK",
-          "KRRWKRKRRRRKRK",
-          "KRRRRRRRRRRKRK",
-          ".KRRRRRRRRRRKK",
-          "..KKKGGGGKKK..",
-          "....KGGGGK....",
-          "....KGGGGK....",
-          "....KK..KK....",
-          "...KBBK.KBBK..",
-          "..KBBBK.KBBBK.",
-          "..KKKKK.KKKKK."
-        ]
-      },
-      {
-        name: "Five Eyes Frog Strange.",
-        bg: "#12b5ff",
-        pal: { K: "#111111", W: "#ffffff", G: "#44bd32", P: "#ff7979" },
-        grid: [
-          "..KKKKKKKKKK..",
-          ".KWKWKWKWKWKK.",
-          "KGGGGGGGGGGGGK",
-          "KPPPPPPPPPPPPK",
-          "KKKKKKKKKKKKKK",
-          ".KPPPPPPPPPPK.",
-          "..KKKKKKKKKK..",
-          "....KGGGGK....",
-          "...KGGKKGGK...",
-          "...KGG..GGK...",
-          "..KWWK..KWWK..",
-          ".KWWWWKKWWWWK.",
-          ".KKKKKKKKKKKK.",
-          ".............."
-        ]
-      },
-      {
-        name: "Aberrance Kiwi Fruit.",
-        bg: "#b8b8b8",
-        pal: { K: "#111111", W: "#ffffff", G: "#4cd137", Y: "#fbc531", C: "#7ed6df" },
-        grid: [
-          ".C...K.K.K....",
-          "CKC.KGGGGGK...",
-          ".C.KGGGGGGGK..",
-          ".K.KGGWKWGGKK.",
-          ".K.KGGGGGGGGK.",
-          ".K..KKKKKKK...",
-          ".KKKYYYYYYYKK.",
-          ".K.KYYYYYYYK.K",
-          ".K.KYYYYYYYK.K",
-          ".K..KKKKKKK...",
-          ".K...K...K....",
-          ".K..KWWKWWK...",
-          ".K..KKKKKKK...",
-          ".............."
-        ]
-      },
-      {
-        name: "The White Dinosaur.",
-        bg: "#ffe600",
-        pal: { K: "#111111", W: "#ffffff", B: "#2f3640" },
-        grid: [
-          ".....W..W..W..",
-          "....KWKKWKKWK.",
-          "....KKKKKKKKK.",
-          "...KWWWWWWWWW.",
-          "..KWWKWWBBBBBK",
-          ".KWWWKWWBBBBBK",
-          "KWWWWKWWBBBBBK",
-          ".KWWWKWWBBBBBK",
-          "..KKKKKKKKKKK.",
-          "...KK.KK.KK...",
-          "...KK.KK.KK...",
-          "..............",
-          "..............",
-          ".............."
-        ]
-      },
-      {
-        name: "Tricolor Ivory.",
-        bg: "#12b5ff",
-        pal: { K: "#111111", W: "#ffffff", Y: "#fbc531", R: "#eb4d4b" },
-        grid: [
-          "....KKKKKK....",
-          "...KYYYYYYK...",
-          "..KKWKWKWKK...",
-          ".KWWWWWWWWWK..",
-          "..KKWKWKWKK...",
-          ".KRRRRRRRRRRK.",
-          "KRRRRRRRRRRRRK",
-          ".KRRRRRRRRRRK.",
-          "W.KKKK..KKKK.W",
-          "WW...KRRK...WW",
-          "....KKKKKK....",
-          "...KKKKKKKK...",
-          "..............",
-          ".............."
-        ]
-      },
-      {
-        name: "Sexy Bomb Man.",
-        bg: "#ffffff",
-        pal: { K: "#111111", W: "#ffffff", Y: "#ffa801", R: "#ff5e57" },
-        grid: [
-          "........Y.....",
-          ".......KYK....",
-          ".......K......",
-          ".....KKKKK....",
-          "....KKKKKKK...",
-          "....KKWKWKK...",
-          ".KK.KKWKWKK.KK",
-          "K..KKKKKKKK..K",
-          "K...KKKKKK...K",
-          ".KK..KKKK..KK.",
-          "...KKK..KKK...",
-          "....K....K....",
-          "...RR....RR...",
-          ".............."
-        ]
-      },
-      {
-        name: "Pixel Phantom.",
-        bg: "#ffe600",
-        pal: { K: "#111111", W: "#ffffff", P: "#9c88ff", C: "#00a8ff" },
-        grid: [
-          "....KKKKKK....",
-          "...KPPPPPPK...",
-          "..KPPPPPPPPK..",
-          ".KPPWWKKWWPPK.",
-          ".KPPWKPPKWPPK.",
-          ".KPPPPPPPPPPK.",
-          ".KPPPKKKKPPPK.",
-          ".KPPPPPPPPPPK.",
-          ".KPPPPPPPPPPK.",
-          ".KPPKPPPPKPPK.",
-          ".KPK.KPPK.KPK.",
-          ".KK...KK...KK.",
-          "..............",
-          ".............."
-        ]
-      },
-      {
-        name: "Horned Slime King.",
-        bg: "#ff333b",
-        pal: { K: "#111111", W: "#ffffff", G: "#00d2d3", Y: "#feca57" },
-        grid: [
-          "..KK......KK..",
-          ".KYYK....KYYK.",
-          "..KK.KKKK.KK..",
-          "....KGGGGK....",
-          "..KKGGGGGGKK..",
-          ".KGGWKKKKWGGK.",
-          ".KGGWKWWKWGGK.",
-          "KGGGGGGGGGGGGK",
-          "KGGGKKKKKKGGGK",
-          "KGGGGGGGGGGGGK",
-          ".KKKKKKKKKKKK.",
-          "..............",
-          "..............",
-          ".............."
-        ]
-      },
-      {
-        name: "Retro Cyclops Bot.",
-        bg: "#b8b8b8",
-        pal: { K: "#111111", W: "#ffffff", O: "#ff9f43", R: "#ee5253" },
-        grid: [
-          "......RR......",
-          "......KK......",
-          "...KKKKKKKK...",
-          "..KOOOOOOOO K..",
-          "..KOOWWWWWOOK.",
-          "..KOOWKKWWOOK.",
-          "..KOOOOOOOOOK.",
-          "...KKKKKKKK...",
-          ".KK.KOOOOOK.KK",
-          "K..KKOOOOOKK..K",
-          "....KOOOOOK...",
-          "....KK...KK...",
-          "...KKK...KKK..",
-          ".............."
-        ]
-      },
-      {
-        name: "Tri-Eye Alley Cat.",
-        bg: "#ffffff",
-        pal: { K: "#111111", W: "#ffffff", Y: "#ffd32a", P: "#ff6b81" },
-        grid: [
-          "..KK......KK..",
-          ".KYYK....KYYK.",
-          ".KYYYKKKKYYYK.",
-          ".KYYYYYYYYYYK.",
-          "KYYWKWKWKWYYYK",
-          "KYYYYYYYYYYYYK",
-          ".KYYYYPPYYYYK.",
-          "..KKKKKKKKKK..",
-          "...KYYYYYYK...",
-          "...KYYYYYYK.KK",
-          "...KK....KK.KY",
-          "..KWWK..KWWKK.",
-          "..KKKK..KKKK..",
-          ".............."
-        ]
-      }
-    ];
+    /* ========================================================
+       44x64 PIXEL ART 行動塔羅卡生成引擎（參照 Action Cards 像素風格）
+       ======================================================== */
+    function getTarotPalettes() {
+      const accent = state.theme["--accent-color"] || "#a8b090";
+      const header = state.theme["--header-bg"] || "#000000";
 
-    function buildPixelMonsterSvg(monster) {
-      let rects = "";
-      for (let r = 0; r < monster.grid.length; r++) {
-        const rowStr = monster.grid[r];
-        for (let c = 0; c < rowStr.length; c++) {
-          const ch = rowStr[c];
-          if (ch !== "." && ch !== " " && monster.pal[ch]) {
-            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${monster.pal[ch]}"/>`;
+      return {
+        explore: { hi: lightenColor(accent, 40), mid: accent, deep: darkenColor(accent, 40), ink: "#080917" },
+        speak:   { hi: lightenColor(accent, 40), mid: accent, deep: darkenColor(accent, 40), ink: "#0a0a16" },
+        force:   { hi: lightenColor(accent, 40), mid: accent, deep: darkenColor(accent, 40), ink: "#0d0810" },
+        react:   { hi: lightenColor(accent, 30), mid: accent, deep: darkenColor(accent, 50), ink: "#0a0616" },
+        move:    { hi: lightenColor(accent, 50), mid: accent, deep: darkenColor(accent, 30), ink: "#080c12" },
+        seduce:  { hi: lightenColor(accent, 30), mid: accent, deep: darkenColor(accent, 40), ink: "#0d0714" },
+        use:     { hi: lightenColor(accent, 50), mid: accent, deep: darkenColor(accent, 30), ink: "#0c080e" },
+        hide:    { hi: lightenColor(header, 60), mid: header === "#000000" ? "#333333" : header, deep: "#111111", ink: "#080614" },
+        wait:    { hi: "#ffffff", mid: "#c7ced8", deep: "#747d8c", ink: "#090b16" }
+      };
+    }
+
+    const PIXEL_TAROT_SVG_CACHE = {};
+
+    class PixelArtGrid {
+      constructor(w, h) {
+        this.w = w;
+        this.h = h;
+        this.cells = new Array(w * h).fill(null);
+      }
+      set(x, y, col) {
+        const ix = Math.round(x), iy = Math.round(y);
+        if (ix >= 0 && iy >= 0 && ix < this.w && iy < this.h) {
+          this.cells[iy * this.w + ix] = col;
+        }
+      }
+      rect(x, y, w, h, col) {
+        for (let yy = y; yy < y + h; yy++) {
+          for (let xx = x; xx < x + w; xx++) this.set(xx, yy, col);
+        }
+      }
+      ditherRect(x, y, w, h, c1, c2) {
+        for (let yy = y; yy < y + h; yy++) {
+          for (let xx = x; xx < x + w; xx++) {
+            this.set(xx, yy, ((xx + yy) & 1) === 0 ? c1 : c2);
           }
         }
       }
-      return `<svg class="monster-pixel-svg" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+      line(x0, y0, x1, y1, col) {
+        x0 = Math.round(x0); y0 = Math.round(y0);
+        x1 = Math.round(x1); y1 = Math.round(y1);
+        const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+        const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+        while (true) {
+          this.set(x0, y0, col);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = err * 2;
+          if (e2 > -dy) { err -= dy; x0 += sx; }
+          if (e2 < dx)  { err += dx; y0 += sy; }
+        }
+      }
+      thickLine(x0, y0, x1, y1, r, col) {
+        const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * 2;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          this.disc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, col);
+        }
+      }
+      disc(cx, cy, r, col) {
+        const r2 = r * r;
+        for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+          for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+            const dx = x - cx, dy = y - cy;
+            if (dx * dx + dy * dy <= r2) this.set(x, y, col);
+          }
+        }
+      }
+      ring(cx, cy, r, col) {
+        for (let a = 0; a < 360; a += 4) {
+          const rad = a * Math.PI / 180;
+          this.set(cx + Math.cos(rad) * r, cy + Math.sin(rad) * r, col);
+        }
+      }
+      poly(pts, col) {
+        let minY = this.h, maxY = 0;
+        for (const [, py] of pts) {
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+        for (let y = Math.max(0, Math.floor(minY)); y <= Math.min(this.h - 1, Math.ceil(maxY)); y++) {
+          const xs = [];
+          for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const [xi, yi] = pts[i], [xj, yj] = pts[j];
+            if ((yi > y) !== (yj > y)) {
+              xs.push(xi + (y - yi) * (xj - xi) / (yj - yi));
+            }
+          }
+          xs.sort((a, b) => a - b);
+          for (let k = 0; k < xs.length; k += 2) {
+            const xStart = Math.ceil(xs[k]), xEnd = Math.floor(xs[k + 1]);
+            for (let x = xStart; x <= xEnd; x++) this.set(x, y, col);
+          }
+        }
+      }
+      toRects(ox = 0, oy = 0) {
+        let out = "";
+        for (let y = 0; y < this.h; y++) {
+          let x = 0;
+          while (x < this.w) {
+            const col = this.cells[y * this.w + x];
+            if (!col) { x++; continue; }
+            let run = 1;
+            while (x + run < this.w && this.cells[y * this.w + x + run] === col) run++;
+            out += `<rect x="${ox + x}" y="${oy + y}" width="${run}" height="1" fill="${col}"/>`;
+            x += run;
+          }
+        }
+        return out;
+      }
+    }
+
+    function paintTarotScene(art, themeKey, P) {
+      const { hi, mid, deep, ink } = P;
+      const W = art.w, H = art.h; // 34 x 43
+      art.rect(0, 0, W, H, ink);
+
+      if (themeKey === "explore") {
+        // EXPLORE: 放射星芒羅盤太陽＋孤峰斗篷剪影＋波浪層疊山脊
+        [[3,3],[29,4],[6,8],[30,12],[4,19],[31,22],[2,12],[27,2],[10,2]].forEach(([x,y]) => art.set(x, y, mid));
+        // 16 道放射光束
+        const cx = 17, cy = 14;
+        for (let i = 0; i < 16; i++) {
+          const a = (i * 22.5) * Math.PI / 180;
+          const len = i % 2 === 0 ? 14 : 10;
+          art.line(cx, cy, cx + Math.cos(a) * len, cy + Math.sin(a) * len, i % 2 === 0 ? hi : mid);
+          if (i % 2 === 0) {
+            art.line(cx + Math.cos(a + 0.08) * 4, cy + Math.sin(a + 0.08) * 4, cx + Math.cos(a) * (len - 2), cy + Math.sin(a) * (len - 2), mid);
+          }
+        }
+        art.disc(cx, cy, 5.2, ink);
+        art.disc(cx, cy, 4.1, mid);
+        art.disc(cx, cy, 2.3, ink);
+        art.disc(cx + 1, cy - 1, 1.1, hi);
+        // 底部孤峰披風塔影
+        art.poly([[17, 17], [24, 34], [11, 34]], mid);
+        art.poly([[17, 18], [21, 33], [15, 33]], hi);
+        art.poly([[17, 21], [15, 33], [11, 33]], deep);
+        // 前景層疊波浪山脊
+        for (let row = 0; row < 3; row++) {
+          const yBase = 32 + row * 4;
+          art.poly([[0, yBase + 4], [8, yBase - 1], [18, yBase + 2], [27, yBase - 2], [33, yBase + 1], [33, H], [0, H]], row === 1 ? hi : mid);
+          art.line(0, yBase + 3, 8, yBase - 2, ink);
+          art.line(8, yBase - 2, 18, yBase + 1, ink);
+          art.line(18, yBase + 1, 27, yBase - 3, ink);
+          art.line(27, yBase - 3, 33, yBase, ink);
+        }
+      } else if (themeKey === "speak") {
+        // SPEAK: 巴別金字塔高塔＋垂直降落金色光柱＋星雨
+        // 垂直金色光柱
+        art.rect(3, 12, 2, 14, mid); art.rect(3, 18, 2, 6, hi); art.disc(4, 26, 2, hi);
+        art.rect(19, 2, 2, 10, hi); art.rect(18, 8, 3, 4, mid);
+        art.rect(28, 6, 2, 17, mid); art.rect(28, 12, 2, 9, hi); art.disc(29, 23, 2, hi);
+        [[7,4],[12,7],[25,4],[31,10],[10,13],[25,14]].forEach(([x,y]) => art.set(x, y, hi));
+        // 階梯聖塔主體
+        const tiers = [
+          { y: 12, x: 13, w: 8, h: 4 },
+          { y: 16, x: 11, w: 12, h: 5 },
+          { y: 21, x: 8,  w: 17, h: 5 },
+          { y: 26, x: 5,  w: 22, h: 6 },
+          { y: 32, x: 3,  w: 26, h: 5 }
+        ];
+        tiers.forEach((t, idx) => {
+          art.rect(t.x, t.y, t.w, t.h, idx % 2 === 0 ? hi : mid);
+          art.rect(t.x, t.y + t.h - 1, t.w, 1, ink);
+          // 拱門像素窗
+          for (let wx = t.x + 2; wx < t.x + t.w - 2; wx += 3) {
+            art.rect(wx, t.y + 1, 1, Math.min(2, t.h - 2), ink);
+          }
+        });
+        // 斜向光影與底座光池
+        art.poly([[0, 38], [33, 33], [33, H], [0, H]], hi);
+        art.poly([[0, 39], [16, 36], [10, H], [0, H]], mid);
+        art.line(0, 38, 33, 33, ink);
+        art.line(0, 39, 33, 34, ink);
+      } else if (themeKey === "force") {
+        // FORCE: 鐵拳橫擊碎石＋動態衝擊波紋
+        // 背景炙紅斜光區塊
+        art.poly([[8, 0], [33, 0], [33, 24], [14, 14]], mid);
+        art.poly([[16, 0], [33, 0], [33, 14], [20, 8]], hi);
+        art.poly([[0, 34], [14, 28], [26, 36], [33, 30], [33, H], [0, H]], deep);
+        // 衝擊震波線
+        art.line(2, 6, 10, 10, hi);
+        art.line(1, 14, 8, 15, mid);
+        art.line(3, 25, 11, 22, hi);
+        art.line(2, 33, 12, 27, mid);
+        // 巨大像素臂膀與鐵拳（由右往左揮出）
+        art.rect(14, 15, 20, 9, mid);
+        art.rect(14, 15, 20, 3, hi);
+        art.rect(14, 22, 20, 2, deep);
+        art.rect(14, 14, 20, 1, ink);
+        art.rect(14, 24, 20, 1, ink);
+        // 護腕環
+        art.rect(13, 13, 3, 13, ink);
+        art.rect(14, 14, 1, 11, hi);
+        // 緊握拳頭主體
+        art.poly([[5, 12], [13, 11], [13, 26], [6, 27], [3, 22], [3, 16]], hi);
+        art.poly([[5, 19], [13, 19], [13, 26], [6, 27], [4, 23]], mid);
+        // 指節黑線
+        art.line(5, 12, 13, 11, ink); art.line(3, 16, 5, 12, ink); art.line(3, 16, 3, 22, ink);
+        art.line(3, 22, 6, 27, ink); art.line(6, 27, 13, 26, ink);
+        art.line(4, 16, 11, 16, ink); art.line(4, 20, 11, 20, ink); art.line(5, 23, 11, 23, ink);
+        // 飛濺碎石與火花
+        art.rect(2, 8, 3, 2, hi); art.rect(5, 3, 2, 3, mid);
+        art.rect(19, 27, 5, 4, mid); art.rect(26, 29, 6, 5, hi);
+        art.rect(18, 35, 12, 6, mid); art.rect(22, 33, 4, 3, ink);
+      } else if (themeKey === "react") {
+        // REACT: 雙叉紫雷劈落＋能量漩渦＋碎裂岩塊
+        [[4,4],[29,5],[25,9],[31,14],[11,3],[2,15],[29,21]].forEach(([x,y]) => art.set(x, y, hi));
+        // 左側高壓閃電主幹
+        art.poly([[4, 0], [11, 0], [8, 12], [13, 12], [7, 25], [9, 15], [4, 15]], hi);
+        art.poly([[5, 0], [9, 0], [6, 12], [10, 12], [7, 22]], mid);
+        // 右側分叉閃電
+        art.poly([[18, 0], [24, 0], [19, 13], [24, 13], [15, 28], [18, 16], [14, 16]], hi);
+        art.line(18, 0, 14, 16, ink); art.line(24, 0, 19, 13, ink);
+        // 左下角漩渦衝擊波
+        art.disc(11, 34, 10, mid);
+        art.ring(11, 34, 9, ink);
+        art.ring(11, 34, 7, hi);
+        art.ring(11, 34, 5, ink);
+        art.ring(11, 34, 3, hi);
+        art.disc(11, 34, 1.5, ink);
+        // 右下角閃電碎裂岩塊
+        art.poly([[20, 26], [33, 20], [33, H], [18, H]], mid);
+        art.poly([[23, 28], [33, 23], [33, 35], [24, 35]], hi);
+        art.line(20, 26, 33, 20, ink);
+        art.line(22, 32, 31, 29, ink);
+      } else if (themeKey === "move") {
+        // MOVE: 斜切巨型翠綠光道＋奔跑攀登剪影＋巨月背景
+        // 斜切翠綠大光面
+        art.poly([[0, 2], [33, 20], [33, H], [0, H]], mid);
+        art.poly([[0, 2], [33, 20], [33, 27], [0, 9]], hi);
+        // 巨型背景弧月
+        art.ring(25, 29, 13, ink);
+        art.ring(25, 29, 12, hi);
+        // 奔跑攀登者黑色動態剪影（位於左側斜坡上）
+        art.disc(9, 13, 2.3, ink); // 頭
+        art.poly([[7, 15], [12, 16], [11, 24], [6, 23]], ink); // 軀幹
+        art.thickLine(11, 17, 16, 19, 1, ink); // 前伸手
+        art.thickLine(7, 17, 3, 21, 1, ink);   // 後擺手
+        art.thickLine(10, 23, 15, 31, 1.2, ink); // 前跨腳
+        art.thickLine(7, 23, 3, 30, 1.2, ink);   // 後蹬腳
+        // 陡峭斜坡黑影與懸崖鋸齒
+        art.poly([[0, 24], [30, 42], [0, 42]], ink);
+        art.poly([[0, 27], [22, 42], [0, 42]], deep);
+        art.line(0, 24, 30, 42, hi);
+        // 右上星點
+        [[26,4],[30,8],[20,6],[14,3]].forEach(([x,y]) => art.set(x, y, hi));
+      } else if (themeKey === "seduce") {
+        // SEDUCE: 雙尖帽塔羅剪影對峙＋中央交握之手＋神秘眼與星徽
+        art.rect(0, 0, W, H, mid);
+        art.ditherRect(0, 0, W, 14, hi, mid);
+        // 左上星徽與右上全視之眼
+        art.line(4, 6, 10, 6, ink); art.line(7, 3, 7, 9, ink); art.set(7, 6, hi);
+        art.disc(26, 6, 3.2, ink); art.disc(26, 6, 2.0, hi); art.set(26, 6, ink);
+        // 左側高帽黑袍剪影
+        art.poly([[0, 20], [8, 12], [11, 4], [14, 15], [10, 21], [15, 27], [13, 42], [0, 42]], ink);
+        // 右側高帽黑袍剪影
+        art.poly([[33, 20], [25, 12], [22, 4], [19, 15], [23, 21], [18, 27], [20, 42], [33, 42]], ink);
+        // 面部高光與中央交握雙手線條
+        art.line(11, 9, 13, 14, hi);
+        art.line(22, 9, 20, 14, hi);
+        art.line(10, 22, 16, 25, hi); art.line(16, 25, 23, 22, hi);
+        art.line(11, 25, 17, 23, hi); art.line(17, 23, 22, 26, hi);
+        // 下方中央光球
+        art.disc(17, 37, 4, deep);
+        art.disc(17, 37, 2, hi);
+      } else if (themeKey === "use") {
+        // USE: 皇冠太陽聖徽＋宏偉階梯與列柱
+        art.disc(17, 13, 14, mid);
+        art.disc(17, 13, 11, hi);
+        art.ring(17, 13, 14, ink);
+        // 黑色三叉王冠與臉孔圓徽
+        art.poly([[8, 7], [11, 13], [14, 9], [17, 4], [20, 9], [23, 13], [26, 7], [25, 15], [9, 15]], ink);
+        art.disc(17, 17, 4.5, ink);
+        art.disc(17, 17, 3.2, hi);
+        art.set(16, 16, ink); art.set(18, 16, ink); art.line(16, 18, 18, 18, ink);
+        // 下半部垂直列柱與透視階梯
+        art.rect(0, 23, W, 20, deep);
+        for (let x = 2; x < 22; x += 2) {
+          art.line(x, 22 + Math.floor((22 - x) * 0.25), x, H - 1, ink);
+        }
+        // 右側階梯
+        for (let s = 0; s < 9; s++) {
+          const sy = 24 + s * 2;
+          art.rect(22, sy, 12, 1, hi);
+          art.rect(22, sy + 1, 12, 1, ink);
+        }
+        art.line(22, 21, 22, H - 1, ink);
+      } else if (themeKey === "hide") {
+        // HIDE: 深紫暗影交錯樑柱＋窺視雙眼
+        art.rect(0, 0, W, H, deep);
+        // 交錯對角暗影結構樑
+        art.poly([[0, 0], [33, 14], [33, 21], [0, 7]], ink);
+        art.poly([[0, 18], [33, 6], [33, 11], [0, 23]], mid);
+        art.poly([[0, 25], [33, 35], [33, 42], [0, 32]], ink);
+        art.poly([[0, 36], [33, 24], [33, 29], [0, 41]], mid);
+        // 陰影縫隙中閃亮的窺視雙眼
+        art.poly([[8, 13], [15, 11], [21, 13], [15, 15]], hi);
+        art.disc(15, 13, 1.5, ink);
+        art.poly([[12, 29], [19, 27], [25, 29], [19, 31]], hi);
+        art.disc(19, 29, 1.5, ink);
+        // 垂直暗欄
+        art.rect(4, 0, 2, H, ink);
+        art.rect(28, 0, 2, H, ink);
+      } else {
+        // WAIT / ADD CARD: 銀白星夜斜切光束＋雙月＋像素加號徽章
+        [[4,4],[9,7],[6,11],[28,36],[24,39],[30,31]].forEach(([x,y]) => art.set(x, y, hi));
+        // 斜向銀白光柱
+        art.poly([[0, 32], [22, 0], [33, 0], [33, 8], [8, 42], [0, 42]], deep);
+        art.poly([[0, 36], [26, 0], [31, 0], [4, 42], [0, 42]], hi);
+        // 上右與下左雙月球
+        art.disc(23, 13, 8.5, mid);
+        art.disc(24, 12, 7.2, hi);
+        art.ring(23, 13, 8.5, ink);
+        art.disc(11, 30, 8.0, mid);
+        art.disc(10, 29, 6.5, hi);
+        art.ring(11, 30, 8.0, ink);
+        // 中央粗黑描邊銀白像素 "+" 標誌
+        art.rect(14, 13, 6, 16, ink);
+        art.rect(9, 18, 16, 6, ink);
+        art.rect(15, 14, 4, 14, hi);
+        art.rect(10, 19, 14, 4, hi);
+      }
+    }
+
+    function buildPixelTarotCardSvg(themeKey) {
+      if (PIXEL_TAROT_SVG_CACHE[themeKey]) return PIXEL_TAROT_SVG_CACHE[themeKey];
+      const palettes = getTarotPalettes();
+      const P = palettes[themeKey] || palettes.explore;
+      const g = new PixelArtGrid(44, 64);
+
+      // 1. 階梯式像素圓角黑外框 + 3階立體彩框（上亮 -> 中彩 -> 下深）
+      for (let y = 0; y < 64; y++) {
+        let inset = 0;
+        if (y === 0 || y === 63) inset = 3;
+        else if (y === 1 || y === 62) inset = 2;
+        else if (y === 2 || y === 61) inset = 1;
+
+        for (let x = inset; x < 44 - inset; x++) {
+          const isOuterEdge =
+            y === 0 || y === 63 ||
+            x === inset || x === 43 - inset ||
+            ((y === 1 || y === 62) && (x === inset || x === 43 - inset));
+
+          if (isOuterEdge) {
+            g.set(x, y, P.ink);
+          } else {
+            // 垂直漸層＋左上亮邊／右下深邊立體像素框
+            let frameCol = P.mid;
+            if (y <= 10 || x === 1 || y === 1) frameCol = P.hi;
+            else if (y >= 54 || x === 42 || y === 62) frameCol = P.deep;
+            if (y === 2 && x >= 3 && x <= 40) frameCol = P.hi;
+            g.set(x, y, frameCol);
+          }
+        }
+      }
+
+      // 2. 內框黑色像素線（畫框 x=4..39, y=4..48；名牌 x=4..39, y=48..59）
+      g.rect(4, 4, 36, 56, P.ink);
+
+      // 3. 34x43 像素藝術插畫窗（x=5..38, y=5..47）
+      const art = new PixelArtGrid(34, 43);
+      paintTarotScene(art, themeKey, P);
+      // 保留上方兩角 1px 復古像素切角
+      art.set(0, 0, P.ink);
+      art.set(33, 0, P.ink);
+
+      // 4. 上方銀灰立體名牌欄（x=5..38, y=5..14）
+      g.rect(5, 5, 34, 1, "#f2f4f7");
+      g.rect(5, 6, 34, 7, "#d6dbe2");
+      g.rect(5, 13, 34, 2, "#a4acb9");
+      g.set(5, 5, "#c4cbd6");
+      g.set(38, 5, "#c4cbd6");
+
+      const svg = `<svg class="pixel-action-card-svg" viewBox="0 0 44 64" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${g.toRects(0, 0)}${art.toRects(5, 15)}</svg>`;
+      PIXEL_TAROT_SVG_CACHE[themeKey] = svg;
+      return svg;
+    }
+
+    function resolveCardTarotTheme(card, fallbackIdx = 0) {
+      const attrs = getCardAttributes();
+      const attrKey = card.attr && attrs[card.attr] ? card.attr : "study";
+      const attrInfo = attrs[attrKey];
+      const numCode = parseInt(String(card.id || "").replace(/\D/g, "").slice(-4) || String(fallbackIdx), 10);
+      if (attrInfo.altTarot && attrInfo.altTarot !== attrInfo.tarot && (numCode % 3 === 0)) {
+        return attrInfo.altTarot;
+      }
+      return attrInfo.tarot;
+    }
+
+    function buildPixelCardVisualHtml(card, fallbackIdx = 0) {
+      const themeKey = resolveCardTarotTheme(card, fallbackIdx);
+      const cardSvg = buildPixelTarotCardSvg(themeKey);
+      const rawTitle = (card.text || "").trim() || (card.enTitle || "TASK");
+      const hasCjk = /[\u4e00-\u9fff]/.test(rawTitle);
+
+      return `
+        <div class="spire-card-visual">
+          ${cardSvg}
+          <div class="pixel-card-nameplate">
+            <span class="pixel-card-name-text ${hasCjk ? "is-cjk" : ""}">${escapeHtml(rawTitle)}</span>
+          </div>
+        </div>
+      `;
     }
 
     function createSpireHandCard(card, index, totalCount) {
@@ -3132,27 +3187,17 @@
       slot.draggable = true;
       slot.className = "spire-card-slot" + (card.id === selectedCardId ? " selected" : "");
 
-      const numCode = parseInt(card.id.replace(/\D/g, "").slice(-4) || String(index + 1), 10);
-      const monster = PIXEL_MONSTER_ROSTER[numCode % PIXEL_MONSTER_ROSTER.length];
-
-      const attrKey = card.attr && CARD_ATTRIBUTES[card.attr] ? card.attr : "study";
-      const attrInfo = CARD_ATTRIBUTES[attrKey];
-
-      const enSubText = card.enTitle || getFallbackEnglishSub(card.text);
-      const cardPoints = typeof card.points === "number" ? card.points : ((numCode * 17) % 90) + 10;
-
       const mid = (totalCount - 1) / 2;
       const offsetFromCenter = index - mid;
-      const rotDeg = Math.max(-18, Math.min(18, offsetFromCenter * 4.5));
-      const arcY = Math.pow(Math.abs(offsetFromCenter), 1.65) * 4.2;
-      const overlapPx = totalCount > 6 ? -40 : (totalCount > 3 ? -28 : -16);
+      const rotDeg = Math.max(-16, Math.min(16, offsetFromCenter * 3.8));
+      const arcY = Math.pow(Math.abs(offsetFromCenter), 1.6) * 3.8;
+      const overlapPx = totalCount > 6 ? -38 : (totalCount > 4 ? -24 : -14);
 
       slot.style.setProperty("--fan-rot", `${rotDeg.toFixed(1)}deg`);
       slot.style.setProperty("--arc-y", `${arcY.toFixed(1)}px`);
       slot.style.setProperty("--overlap", `${overlapPx}px`);
-      slot.style.zIndex = String(10 + index);
-
-      const monsterSvgHtml = buildPixelMonsterSvg(monster);
+      const peakIdx = Math.floor(totalCount / 2);
+      slot.style.zIndex = String(20 - Math.abs(index - peakIdx));
 
       let pressTimer = null;
       let isRadialActive = false;
@@ -3286,19 +3331,7 @@
           <button class="radial-circle-btn" data-action="duplicate" title="複製卡牌">⧉</button>
           <button class="radial-circle-btn del" data-action="delete" title="刪除卡牌">✕</button>
         </div>
-        <div class="spire-card-visual">
-          <div class="monster-header-block">
-            <div class="monster-task-title">${escapeHtml(card.text)}</div>
-            <div class="monster-sub-series">${escapeHtml(enSubText)}</div>
-          </div>
-          <div class="monster-pixel-stage">
-            ${monsterSvgHtml}
-          </div>
-          <div class="monster-footer-row">
-            <div class="monster-logo-stamp">${attrInfo.label}</div>
-            <div class="monster-points-tag">PT.${cardPoints}</div>
-          </div>
-        </div>
+        ${buildPixelCardVisualHtml(card, index)}
       `;
 
       return slot;
@@ -3310,14 +3343,15 @@
 
       const mid = (totalCount - 1) / 2;
       const offsetFromCenter = index - mid;
-      const rotDeg = Math.max(-18, Math.min(18, offsetFromCenter * 4.5));
-      const arcY = Math.pow(Math.abs(offsetFromCenter), 1.65) * 4.2;
-      const overlapPx = totalCount > 6 ? -40 : (totalCount > 3 ? -28 : -16);
+      const rotDeg = Math.max(-16, Math.min(16, offsetFromCenter * 3.8));
+      const arcY = Math.pow(Math.abs(offsetFromCenter), 1.6) * 3.8;
+      const overlapPx = totalCount > 6 ? -38 : (totalCount > 4 ? -24 : -14);
 
       slot.style.setProperty("--fan-rot", `${rotDeg.toFixed(1)}deg`);
       slot.style.setProperty("--arc-y", `${arcY.toFixed(1)}px`);
       slot.style.setProperty("--overlap", `${overlapPx}px`);
-      slot.style.zIndex = String(10 + index);
+      const peakIdx = Math.floor(totalCount / 2);
+      slot.style.zIndex = String(20 - Math.abs(index - peakIdx));
       slot.title = "點擊添加新卡牌到手牌中";
 
       slot.onclick = (e) => {
@@ -3326,9 +3360,11 @@
       };
 
       slot.innerHTML = `
-        <div class="spire-card-visual spire-add-visual">
-          <div class="spire-add-plus">+</div>
-          <div class="spire-add-label">ADD CARD</div>
+        <div class="spire-card-visual">
+          ${buildPixelTarotCardSvg("wait")}
+          <div class="pixel-card-nameplate">
+            <span class="pixel-card-name-text">ADD CARD</span>
+          </div>
         </div>
       `;
 
@@ -3368,38 +3404,17 @@
 
       document.querySelectorAll(".day-folder").forEach(folderNode => {
         const dateKey = folderNode.dataset.dateKey;
-        const badge = folderNode.querySelector(".folder-count-badge");
-        if (dateKey && badge) {
+        const pip = folderNode.querySelector(".day-count-pip");
+        if (dateKey && pip) {
           const count = Object.values(state.cards).filter(c => c.slot && c.slot.startsWith(dateKey + "_")).length;
-          badge.textContent = `${count} TAPE`;
+          pip.textContent = String(count);
+          pip.classList.toggle("has-items", count > 0);
         }
       });
     }
 
     function buildFullCardInnerHtml(card) {
-      const numCode = parseInt(card.id.replace(/\D/g, "").slice(-4) || "1", 10);
-      const monster = PIXEL_MONSTER_ROSTER[numCode % PIXEL_MONSTER_ROSTER.length];
-      const attrKey = card.attr && CARD_ATTRIBUTES[card.attr] ? card.attr : "study";
-      const attrInfo = CARD_ATTRIBUTES[attrKey];
-      const enSubText = card.enTitle || getFallbackEnglishSub(card.text);
-      const cardPoints = typeof card.points === "number" ? card.points : ((numCode * 17) % 90) + 10;
-      const monsterSvgHtml = buildPixelMonsterSvg(monster);
-
-      return `
-        <div class="spire-card-visual">
-          <div class="monster-header-block">
-            <div class="monster-task-title">${escapeHtml(card.text)}</div>
-            <div class="monster-sub-series">${escapeHtml(enSubText)}</div>
-          </div>
-          <div class="monster-pixel-stage">
-            ${monsterSvgHtml}
-          </div>
-          <div class="monster-footer-row">
-            <div class="monster-logo-stamp">${attrInfo.label}</div>
-            <div class="monster-points-tag">PT.${cardPoints}</div>
-          </div>
-        </div>
-      `;
+      return buildPixelCardVisualHtml(card, 0);
     }
 
     function attachFullCardDragGhost(e, card) {
@@ -3454,6 +3469,9 @@
         state.cards[newId] = {
           id: newId,
           text: sourceCard.text,
+          enTitle: sourceCard.enTitle,
+          attr: sourceCard.attr,
+          points: sourceCard.points,
           color: sourceCard.color,
           slot: targetSlotId
         };
@@ -3486,10 +3504,11 @@
       const labelEl = document.getElementById("forge-attr-label");
       if (!menu || !labelEl) return;
 
-      const currentInfo = CARD_ATTRIBUTES[selectedForgeAttr] || CARD_ATTRIBUTES.study;
+      const attrs = getCardAttributes();
+      const currentInfo = attrs[selectedForgeAttr] || attrs.study;
       labelEl.textContent = currentInfo.label;
 
-      const entries = Object.entries(CARD_ATTRIBUTES);
+      const entries = Object.entries(attrs);
       const total = entries.length;
       menu.innerHTML = "";
 
@@ -3535,7 +3554,7 @@
 
       if (mode === "edit" && cardId && state.cards[cardId]) {
         const card = state.cards[cardId];
-        selectedForgeAttr = card.attr && CARD_ATTRIBUTES[card.attr] ? card.attr : "study";
+        selectedForgeAttr = card.attr && getCardAttributes()[card.attr] ? card.attr : "study";
         input.value = card.text || "";
       } else {
         selectedForgeAttr = "study";
