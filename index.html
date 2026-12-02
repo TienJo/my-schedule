@@ -12,7 +12,7 @@
   <!-- 引入等寬英數輔助字體與備援字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&family=Anton&display=swap" rel="stylesheet">
   
   <style>
     /* 讀取同目錄下的 Super Mario 64.ttf 字型檔（支援含空格與無空格路徑） */
@@ -35,6 +35,7 @@
       
       --font-ui: "Space Mono", "Consolas", "Courier New", monospace;
       --font-mario: 'Super Mario 64', 'Luckiest Guy', Impact, sans-serif;
+      --font-p5: 'Anton', Impact, "Arial Black", sans-serif;
       --font-card: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
     }
 
@@ -295,7 +296,7 @@
        ======================================================== */
     .hero-center-stage {
       position: absolute;
-      top: 76px;
+      top: 66px;
       left: 50%;
       transform: translate(-50%, 0) scale(1);
       display: flex;
@@ -412,13 +413,13 @@
     }
 
     /* ========================================================
-       21 日連續鍊條式無縫橫向拖曳波動軌道
+       21 日連續鍊條式無縫橫向拖曳波動軌道（不規則四邊形 P5 風格資料夾）
        ======================================================== */
     .folder-wave-stage {
       position: relative;
       width: 100%;
-      padding: 14px 0 10px 0;
-      margin-top: 85px;
+      padding: 20px 0 14px 0;
+      margin-top: 88px;
       flex-shrink: 0;
       z-index: 15;
       overflow: hidden;
@@ -435,7 +436,7 @@
 
     .schedule-container.is-expanded .folder-wave-stage {
       margin-top: 0px;
-      padding: 6px 0 6px 0;
+      padding: 12px 0 8px 0;
     }
 
     /* 300% 寬度的連續鍊條軌道（包含上一週 7 天 + 本週 7 天 + 下一週 7 天） */
@@ -457,8 +458,8 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(21, 1fr);
-      gap: 10px;
-      padding: 0 6px;
+      gap: 12px;
+      padding: 0 8px;
       position: relative;
       z-index: 2;
       align-items: center;
@@ -474,144 +475,250 @@
       }
     }
 
-    /* 單一日期資料夾本體 */
+    /* 單一日期不規則四邊形資料夾外殼（比例參考 Mementos 區塊：約 2.05 : 1 寬扁斜切梯形） */
     .day-folder {
       position: relative;
-      background-color: var(--header-bg);
-      border: 2px solid #ffffff;
-      box-shadow: 4px 4px 0px var(--header-bg);
-      padding: 11px 10px 9px 10px;
-      margin-top: 12px;
+      aspect-ratio: 2.05 / 1;
+      min-height: 78px;
+      margin-top: 8px;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 76px;
       animation: folderFloat 3.4s ease-in-out infinite;
-      transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, min-height 0.4s ease, padding 0.4s ease;
+      filter: drop-shadow(4px 5px 0px rgba(0, 0, 0, 0.85));
+      transition: transform 0.2s ease, filter 0.2s ease, min-height 0.4s ease;
     }
 
-    /* 展開狀態下，資料夾稍微緊湊以留出更多時間表空間 */
     .schedule-container.is-expanded .day-folder {
-      min-height: 62px;
-      padding: 8px 9px 7px 9px;
-      margin-top: 10px;
+      min-height: 66px;
+      margin-top: 6px;
     }
 
-    /* 資料夾左上角折角標籤 */
-    .day-folder::before {
-      content: attr(data-tab);
+    /* 雙層不規則四邊形幾何結構（外框層 + 內底板層） */
+    .folder-poly-frame,
+    .folder-poly-inner {
       position: absolute;
-      top: -13px;
-      left: -2px;
-      height: 13px;
-      padding: 0 8px;
+      inset: 0;
+      clip-path: var(--poly-outer);
+      transition: background-color 0.2s ease;
+    }
+
+    .folder-poly-frame {
+      background-color: #ffffff;
+      z-index: 1;
+    }
+
+    .folder-poly-inner {
+      clip-path: var(--poly-inner);
       background-color: var(--header-bg);
-      border: 2px solid #ffffff;
-      border-bottom: none;
-      font-size: 8.5px;
-      line-height: 11px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.8);
-      letter-spacing: 0.5px;
-      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+      z-index: 2;
+    }
+
+    /* 週一至週日 7 種微調不規則四邊形比例（保留斜切張力與手繪錯落感） */
+    .day-folder.poly-v0 {
+      --poly-outer: polygon(0% 11%, 96% 2%, 100% 91%, 4% 98%);
+      --poly-inner: polygon(2.8% 15%, 93.2% 6.5%, 97% 86.5%, 6.5% 93.5%);
+    }
+    .day-folder.poly-v1 {
+      --poly-outer: polygon(3% 4%, 100% 13%, 95% 97%, 0% 89%);
+      --poly-inner: polygon(5.8% 8.5%, 97% 17%, 92.2% 92.5%, 2.8% 84.5%);
+    }
+    .day-folder.poly-v2 {
+      --poly-outer: polygon(0% 14%, 98% 0%, 94% 94%, 3% 99%);
+      --poly-inner: polygon(2.8% 18%, 95% 4.8%, 91.2% 89.5%, 5.8% 94.5%);
+    }
+    .day-folder.poly-v3 {
+      --poly-outer: polygon(2% 2%, 97% 11%, 100% 96%, 0% 91%);
+      --poly-inner: polygon(4.8% 6.8%, 94.2% 15%, 97% 91.5%, 2.8% 86.5%);
+    }
+    .day-folder.poly-v4 {
+      --poly-outer: polygon(0% 8%, 100% 3%, 96% 98%, 4% 92%);
+      --poly-inner: polygon(2.8% 12.5%, 97% 7.8%, 93.2% 93.5%, 6.8% 87.5%);
+    }
+    .day-folder.poly-v5 {
+      --poly-outer: polygon(4% 12%, 96% 0%, 100% 90%, 1% 98%);
+      --poly-inner: polygon(6.8% 16%, 93.2% 4.8%, 97% 85.5%, 3.8% 93.5%);
+    }
+    .day-folder.poly-v6 {
+      --poly-outer: polygon(1% 3%, 99% 14%, 95% 98%, 0% 88%);
+      --poly-inner: polygon(3.8% 7.8%, 96% 18%, 92.2% 93.5%, 2.8% 83.5%);
+    }
+
+    /* 左上角突出的 P5 風格不規則貼紙標籤（星期 / TODAY 徽章） */
+    .folder-sticker-tab {
+      position: absolute;
+      top: -9px;
+      left: 6%;
+      z-index: 5;
+      background-color: #ffffff;
+      color: var(--header-bg);
+      border: 2px solid var(--header-bg);
+      padding: 1px 7px;
+      font-family: var(--font-p5);
+      font-size: 11px;
+      line-height: 1.15;
+      letter-spacing: 0.8px;
+      transform: rotate(-3.5deg);
+      box-shadow: 2px 2px 0px var(--header-bg);
+      pointer-events: none;
+      transition: background-color 0.2s, color 0.2s, transform 0.2s;
     }
 
     /* 懸停效果 */
     .day-folder:hover {
-      border-color: var(--accent-color);
-      box-shadow: 0 0 12px rgba(226, 255, 0, 0.45), 4px 4px 0px var(--header-bg);
+      filter: drop-shadow(0 0 10px var(--accent-color)) drop-shadow(4px 5px 0px rgba(0, 0, 0, 0.9));
     }
 
-    .day-folder:hover::before {
-      border-color: var(--accent-color);
-      color: var(--accent-color);
+    .day-folder:hover .folder-poly-frame {
+      background-color: var(--accent-color);
+    }
+
+    .day-folder:hover .folder-sticker-tab {
+      background-color: var(--accent-color);
+      color: var(--header-bg);
+      transform: rotate(-1.5deg) scale(1.06);
     }
 
     /* 今日資料夾標記 */
-    .day-folder.is-today {
-      border-color: var(--accent-color);
+    .day-folder.is-today .folder-poly-frame {
+      background-color: var(--accent-color);
     }
 
-    .day-folder.is-today::before {
+    .day-folder.is-today .folder-sticker-tab {
       background-color: var(--accent-color);
-      border-color: var(--accent-color);
       color: var(--header-bg);
     }
 
-    /* 點選展開中的資料夾（停止漂浮並凸顯亮起） */
+    /* 點選展開中的資料夾（反轉為強調色實心塊 + 粗黑內框） */
     .day-folder.active {
       animation-play-state: paused;
-      transform: translateY(-4px) !important;
-      background-color: var(--accent-color);
-      border-color: #ffffff;
-      color: var(--header-bg);
-      box-shadow: 0 0 18px var(--accent-color), 4px 4px 0px var(--header-bg);
+      transform: translateY(-5px) scale(1.03) !important;
+      filter: drop-shadow(0 0 14px var(--accent-color)) drop-shadow(4px 6px 0px rgba(0, 0, 0, 0.95));
     }
 
-    .day-folder.active::before {
+    .day-folder.active .folder-poly-frame {
       background-color: #ffffff;
+    }
+
+    .day-folder.active .folder-poly-inner {
+      background-color: var(--accent-color);
+    }
+
+    .day-folder.active .folder-sticker-tab {
+      background-color: var(--header-bg);
+      color: #ffffff;
       border-color: #ffffff;
-      color: var(--header-bg);
     }
 
     /* 拖曳卡帶經過資料夾時的接收高亮 */
     .day-folder.drag-over {
-      background-color: var(--accent-color) !important;
-      color: var(--header-bg) !important;
-      border-color: #ffffff !important;
-      transform: scale(1.04) !important;
+      transform: scale(1.06) !important;
     }
 
-    .folder-top-line {
+    .day-folder.drag-over .folder-poly-inner {
+      background-color: var(--accent-color) !important;
+    }
+
+    .day-folder.drag-over .folder-content-layer {
+      color: var(--header-bg) !important;
+    }
+
+    /* 資料夾內部資訊排版（模仿參考圖：左側狀態/日期 + 右側大型斜切區域編號） */
+    .folder-content-layer {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      padding: 15px 14px 10px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
+      justify-content: space-between;
+      gap: 6px;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .schedule-container.is-expanded .folder-content-layer {
+      padding: 12px 12px 8px 12px;
+    }
+
+    .day-folder.active .folder-content-layer {
+      color: var(--header-bg);
+    }
+
+    .folder-left-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      min-width: 0;
     }
 
     .folder-date-num {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 2px 0;
-      letter-spacing: 0.5px;
+      font-family: var(--font-p5);
+      font-size: clamp(32px, 3.1vw, 44px);
+      line-height: 0.95;
+      letter-spacing: 1px;
+      transform: skewX(-6deg);
     }
 
     .schedule-container.is-expanded .folder-date-num {
-      font-size: 14px;
-      margin: 1px 0;
+      font-size: clamp(26px, 2.5vw, 34px);
     }
 
-    .folder-bottom-line {
+    .folder-sub-status {
+      margin-top: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 1px 5px;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .day-folder.active .folder-sub-status {
+      background-color: var(--header-bg);
+      color: var(--accent-color);
+    }
+
+    /* 右側大型區塊編號與卡帶計數（呼應圖中的 AREA 2 / AREA 4 大字比例） */
+    .folder-right-area {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9.5px;
-      opacity: 0.85;
-      border-top: 1px dashed rgba(255, 255, 255, 0.25);
-      padding-top: 4px;
-      margin-top: 2px;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .day-folder.active .folder-bottom-line {
-      border-top-color: rgba(0, 0, 0, 0.3);
+    .folder-big-index {
+      font-family: var(--font-p5);
+      font-size: clamp(24px, 2.3vw, 32px);
+      line-height: 0.85;
+      color: rgba(255, 255, 255, 0.32);
+      transform: skewX(-8deg);
+      transition: color 0.2s;
+    }
+
+    .day-folder.is-today .folder-big-index {
+      color: var(--accent-color);
+    }
+
+    .day-folder.active .folder-big-index {
+      color: var(--header-bg);
     }
 
     .folder-count-badge {
+      margin-top: 3px;
       background-color: var(--accent-color) !important;
       color: var(--header-bg) !important;
       font-weight: 700;
       padding: 1px 5px;
-      font-size: 9px;
-      border: 1px solid var(--header-bg);
+      font-size: 8.5px;
+      letter-spacing: 0.4px;
+      transform: skewX(-6deg);
     }
 
     .day-folder.active .folder-count-badge {
       background-color: var(--header-bg) !important;
       color: var(--accent-color) !important;
-      border-color: var(--header-bg);
     }
 
     /* 向下展開的單日時間表抽屜 */
@@ -853,7 +960,6 @@
       transition: height 0.2s ease, background-color 0.2s ease;
     }
 
-    /* 拖曳時間表卡帶時，擴大底部手牌區的接收熱區判定範圍 */
     .spire-hand-stage.dock-drop-active {
       height: 230px;
       pointer-events: auto;
@@ -883,7 +989,6 @@
       pointer-events: none;
     }
 
-    /* 拖曳時跟隨滑鼠的離屏完整卡牌幻影容器 */
     .drag-card-ghost-host {
       position: fixed;
       top: -9999px;
@@ -911,7 +1016,6 @@
       position: relative;
     }
 
-    /* 外層固定感應槽：始終貼齊螢幕底部，高度與垂直位置不隨動畫改變，徹底杜絕滑鼠抖動 */
     .spire-card-slot {
       width: 136px;
       height: 136px;
@@ -941,7 +1045,6 @@
       cursor: grabbing;
     }
 
-    /* 內層純實色視覺卡牌：統一介面主題純白/主色，無多餘五彩顏色 */
     .spire-card-visual {
       position: absolute;
       bottom: -62px;
@@ -968,14 +1071,13 @@
         border-color 0.2s ease;
     }
 
-    /* 懸停時回正為 0 度並筆直向正上方完整彈出與放大，不斜斜的、不透明 */
     .spire-card-slot:hover .spire-card-visual,
     .spire-card-slot.radial-open .spire-card-visual {
       transform: translateY(-78px) rotate(0deg) scale(1.12) !important;
       border-color: var(--header-bg);
       box-shadow: 0 0 0 2.5px var(--accent-color), 0 14px 26px rgba(0, 0, 0, 0.85);
     }
-    /* 點擊 + 卡牌或編輯卡牌時浮出的極簡無黑框輸入條（與介面主題同色） */
+
     .spire-forge-popover {
       position: fixed;
       bottom: 220px;
@@ -1145,7 +1247,6 @@
       box-shadow: none !important;
     }
 
-    /* 長按後在卡片上方彈出的三個圓圈操作圖示 */
     .card-radial-menu {
       position: absolute;
       top: -124px;
@@ -1208,7 +1309,6 @@
       color: #ffffff;
     }
 
-    /* BIGD MONSTER FRIENDS 風格：左上角粗黑標題區 */
     .monster-header-block {
       position: relative;
       z-index: 1;
@@ -1241,7 +1341,6 @@
       opacity: 0.88;
     }
 
-    /* 中央像素怪獸展示區（刻意微微向上疊蓋標題文字，還原圖片層次感） */
     .monster-pixel-stage {
       position: relative;
       z-index: 2;
@@ -1261,7 +1360,6 @@
       filter: drop-shadow(0px 3px 0px rgba(0, 0, 0, 0.14));
     }
 
-    /* 底部左側日系怪獸字標 + 右側眼睛徽章與角色英文名稱 */
     .monster-footer-row {
       position: relative;
       z-index: 3;
@@ -1297,7 +1395,6 @@
       flex-shrink: 0;
     }
 
-    /* 卡牌上的 + 號新增卡位 */
     .spire-add-slot {
       cursor: pointer;
     }
@@ -1337,7 +1434,6 @@
       color: #000000;
     }
 
-    /* 放入時間軸格子後變成的精簡橫向卡帶條 */
     .tape-card {
       background-color: #ffffff;
       color: var(--header-bg);
@@ -1366,7 +1462,6 @@
       opacity: 0.35;
     }
 
-    /* 過期卡帶自動消隱（變 CELL 色） */
     .tape-card.passed-card {
       background-color: var(--bg-color) !important;
       color: rgba(255, 255, 255, 0.45) !important;
@@ -1418,7 +1513,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* 系統狀態通知條 */
     .system-toast {
       position: fixed;
       top: 54px;
@@ -1579,7 +1673,7 @@
     <button class="forge-minimal-check" id="forge-submit-btn" onclick="submitForgeCard()" title="確認">✓</button>
   </div>
 
-  <!-- 底部純懸浮《Slay the Spire》扇形手牌區（無黑色大欄位底板） -->
+  <!-- 底部純懸浮《Slay the Spire》扇形手牌區 -->
   <div class="spire-hand-stage" id="spire-hand-stage"
        ondragover="allowDrop(event)"
        ondragleave="handleDockDragLeave(event)"
@@ -1599,7 +1693,6 @@
     const DAY_NAMES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
     const MONTH_ABBR = ["Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
 
-    // 卡牌分類清單（統一使用介面主題配色，不套用五彩顏色）
     const CARD_ATTRIBUTES = {
       study: { label: "學習" },
       fun:   { label: "娛樂" },
@@ -1609,7 +1702,6 @@
       art:   { label: "創作" }
     };
 
-    // 常見中文待辦快速英譯詞庫（並搭配線上自動翻譯備援）
     const QUICK_TRANSLATE_DICT = {
       "英文": "ENGLISH",
       "英文課": "ENGLISH CLASS",
@@ -1689,15 +1781,11 @@
           saveToStorage();
           renderAllCards();
         }
-      } catch (e) {
-        // 離線或 API 逾時時維持預設英文副標
-      }
+      } catch (e) {}
     }
 
-    // 預設 Client ID
     const DEFAULT_GOOGLE_CLIENT_ID = "865993916714-o0h883itsqd3lvgbatmkgqrqqhbrmuhf.apps.googleusercontent.com";
 
-    // 儲存登入狀態的 Key
     const STORAGE_KEYS = {
       CLIENT_ID: "gdrive_sync_client_id",
       ACCESS_TOKEN: "gdrive_access_token",
@@ -1717,14 +1805,13 @@
 
     let currentAnchorDate = new Date();
     let displayedWeekDates = [];
-    let expandedDateKey = null; // 初始為 null：所有資料夾在畫面中央懸浮待命，上方顯示大標題
-    let isWeekViewMode = false; // 是否處於「整週日程」檢視模式
+    let expandedDateKey = null;
+    let isWeekViewMode = false;
 
     let draggedCardId = null;
     let isAltCloneMode = false;
     let selectedCardId = null;
 
-    // 連續鍊條橫向拖曳狀態變數
     let chainDragActive = false;
     let chainHasMoved = false;
     let chainStartX = 0;
@@ -1732,7 +1819,6 @@
     let chainStartTime = 0;
     let chainIsAnimating = false;
 
-    // Google API 授權與同步狀態
     const GDRIVE_FILE_NAME = "cryo_schedule_data.json";
     const GDRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
     let tokenClient = null;
@@ -1755,6 +1841,7 @@
 
     function init() {
       loadFromStorage();
+      seedInitialSampleCardsIfEmpty();
       applyTheme();
       updateWeekTimeline();
       initGoogleAuthSettings();
@@ -1767,10 +1854,41 @@
         closeAllRadialMenus();
       });
 
-      // 每分鐘自動檢視時間，過期卡帶即時變為 CELL 底色
       setInterval(() => {
         renderAllCards();
       }, 60000);
+    }
+
+    /* 若完全無資料，建立 3 張預設範例卡牌方便預覽操作 */
+    function seedInitialSampleCardsIfEmpty() {
+      if (Object.keys(state.cards).length === 0) {
+        state.cards = {
+          "CRYO_1001": {
+            id: "CRYO_1001",
+            text: "系統架構設計",
+            enTitle: "SYSTEM DESIGN",
+            attr: "work",
+            points: 85,
+            slot: "dock"
+          },
+          "CRYO_1002": {
+            id: "CRYO_1002",
+            text: "英文聽力練習",
+            enTitle: "ENGLISH CLASS",
+            attr: "study",
+            points: 60,
+            slot: "dock"
+          },
+          "CRYO_1003": {
+            id: "CRYO_1003",
+            text: "晚間重訓運動",
+            enTitle: "WORKOUT",
+            attr: "sport",
+            points: 72,
+            slot: "dock"
+          }
+        };
+      }
     }
 
     /* ========================================================
@@ -2119,9 +2237,6 @@
       }
     }
 
-    /* ========================================================
-       本機持久化儲存與防抖雲端連動
-       ======================================================== */
     function loadFromStorage() {
       const saved = localStorage.getItem("schedule_cryo_matrix_clean");
       if (saved) {
@@ -2288,11 +2403,9 @@
       const monthBase = monthAbbr.replace(".", "");
       const weekOfMonth = getWeekOfMonth(midWeek);
 
-      // 更新中央大標題（未展開時顯示，句點獨立縮小）
       document.getElementById("hero-month-text").innerHTML = `${monthBase}<span class="mario-month-dot">.</span>`;
       document.getElementById("hero-week-num").textContent = String(weekOfMonth);
 
-      // 同步更新左上角標題（展開時浮現）
       document.getElementById("corner-month-text").textContent = monthAbbr;
       document.getElementById("corner-week-text").textContent = `week ${weekOfMonth}`;
 
@@ -2312,7 +2425,7 @@
       renderAllCards();
     }
 
-    /* 渲染 21 日（上一週 + 本週 + 下一週）連續鍊條波動資料夾列 */
+    /* 渲染 21 日（上一週 + 本週 + 下一週）不規則四邊形連續鍊條資料夾列 */
     function renderFolderWave() {
       const waveRow = document.getElementById("folder-wave-row");
       waveRow.innerHTML = "";
@@ -2321,7 +2434,6 @@
       const waveOffsets = [-7, 4, -5, 7, -4, 5, -6];
       const monday = getMonday(currentAnchorDate);
 
-      // 從 -7 天（上一週一）渲染到 +13 天（下一週日），共 21 個資料夾無縫串接
       for (let offset = -7; offset < 14; offset++) {
         const d = new Date(monday);
         d.setDate(monday.getDate() + offset);
@@ -2330,31 +2442,35 @@
         const dateKey = formatDateKey(d);
         const mmdd = `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
         const dayCardsCount = Object.values(state.cards).filter(c => c.slot && c.slot.startsWith(dateKey + "_")).length;
+        const isToday = dateKey === todayStr;
+        const isOpen = dateKey === expandedDateKey;
 
         const folder = document.createElement("div");
-        folder.className = "day-folder";
-        folder.dataset.tab = `DIR_0${dayIdx + 1}`;
+        folder.className = `day-folder poly-v${dayIdx}`;
         folder.dataset.dateKey = dateKey;
 
         folder.style.setProperty("--base-y", `${waveOffsets[dayIdx]}px`);
         folder.style.animationDelay = `${dayIdx * -0.45}s`;
 
-        if (dateKey === todayStr) {
-          folder.classList.add("is-today");
-        }
-        if (dateKey === expandedDateKey) {
-          folder.classList.add("active");
-        }
+        if (isToday) folder.classList.add("is-today");
+        if (isOpen) folder.classList.add("active");
+
+        const stickerText = isToday ? `★ ${DAY_NAMES[dayIdx]}` : DAY_NAMES[dayIdx];
+        const statusText = isOpen ? "▼ OPEN" : (isToday ? "TODAY" : "CLICK");
 
         folder.innerHTML = `
-          <div class="folder-top-line">
-            <span>${DAY_NAMES[dayIdx]}</span>
-            <span>${dateKey === todayStr ? "★ TODAY" : "ARCH"}</span>
-          </div>
-          <div class="folder-date-num">${mmdd}</div>
-          <div class="folder-bottom-line">
-            <span>${dateKey === expandedDateKey ? "▼ OPEN" : "▶ CLICK"}</span>
-            <span class="folder-count-badge">${dayCardsCount} TAPE</span>
+          <div class="folder-poly-frame"></div>
+          <div class="folder-poly-inner"></div>
+          <div class="folder-sticker-tab">${stickerText}</div>
+          <div class="folder-content-layer">
+            <div class="folder-left-info">
+              <div class="folder-date-num">${mmdd}</div>
+              <div class="folder-sub-status">${statusText}</div>
+            </div>
+            <div class="folder-right-area">
+              <div class="folder-big-index">${dayIdx + 1}</div>
+              <div class="folder-count-badge">${dayCardsCount} TAPE</div>
+            </div>
           </div>
         `;
 
@@ -2519,7 +2635,6 @@
       });
     }
 
-    /* 將卡帶直接拖曳丟入某日資料夾時，自動分配到該日第一個空閒時段並展開該資料夾 */
     function handleDropOntoFolder(e, dateKey) {
       if (!draggedCardId || !state.cards[draggedCardId]) return;
 
@@ -2601,9 +2716,6 @@
       });
     }
 
-    /* ========================================================
-       20 種像素怪獸角色圖鑑資料庫（14x14 Pixel Matrix）
-       ======================================================== */
     const PIXEL_MONSTER_ROSTER = [
       {
         name: "Flying Geometry.",
@@ -3041,26 +3153,21 @@
       return `<svg class="monster-pixel-svg" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
     }
 
-    /* 建立底部 BIGD MONSTER FRIENDS 風格手牌元素（含 20 種像素怪獸 + 長按拖曳至圓圈放開觸發） */
     function createSpireHandCard(card, index, totalCount) {
       const slot = document.createElement("div");
       slot.id = card.id;
       slot.draggable = true;
       slot.className = "spire-card-slot" + (card.id === selectedCardId ? " selected" : "");
 
-      // 依卡牌 ID 穩定對應 20 種像素怪獸之一
       const numCode = parseInt(card.id.replace(/\D/g, "").slice(-4) || String(index + 1), 10);
       const monster = PIXEL_MONSTER_ROSTER[numCode % PIXEL_MONSTER_ROSTER.length];
 
-      // 取得屬性資訊（統一使用介面純淨底色，不套用五彩顏色）
       const attrKey = card.attr && CARD_ATTRIBUTES[card.attr] ? card.attr : "study";
       const attrInfo = CARD_ATTRIBUTES[attrKey];
 
-      // 英文翻譯副標與隨機點數
       const enSubText = card.enTitle || getFallbackEnglishSub(card.text);
       const cardPoints = typeof card.points === "number" ? card.points : ((numCode * 17) % 90) + 10;
 
-      // 平時呈扇形弧度堆疊（左右微傾 + 弧線下沉），且約 1/3 藏於畫面底部外
       const mid = (totalCount - 1) / 2;
       const offsetFromCenter = index - mid;
       const rotDeg = Math.max(-18, Math.min(18, offsetFromCenter * 4.5));
@@ -3074,7 +3181,6 @@
 
       const monsterSvgHtml = buildPixelMonsterSvg(monster);
 
-      // 長按滑動手勢狀態（按住 400ms 彈出三個圓圈，拖到對應圓圈上放開才觸發）
       let pressTimer = null;
       let isRadialActive = false;
       let ignoreNextClick = false;
@@ -3225,7 +3331,6 @@
       return slot;
     }
 
-    /* 建立手牌最右側帶有 + 號的新增卡牌槽位 */
     function createAddPlusCard(index, totalCount) {
       const slot = document.createElement("div");
       slot.className = "spire-card-slot spire-add-slot";
@@ -3282,14 +3387,12 @@
         }
       });
 
-      // 渲染扇形手牌 + 最後一張 + 號新增卡牌
       const totalFanItems = handCards.length + 1;
       handCards.forEach((card, idx) => {
         handContainer.appendChild(createSpireHandCard(card, idx, totalFanItems));
       });
       handContainer.appendChild(createAddPlusCard(handCards.length, totalFanItems));
 
-      // 更新 21 日軌道上所有資料夾的卡帶數量標章
       document.querySelectorAll(".day-folder").forEach(folderNode => {
         const dateKey = folderNode.dataset.dateKey;
         const badge = folderNode.querySelector(".folder-count-badge");
@@ -3300,7 +3403,6 @@
       });
     }
 
-    /* 產生完整的直立怪獸圖鑑卡牌 HTML，並設為拖曳跟隨幻影 (setDragImage) */
     function buildFullCardInnerHtml(card) {
       const numCode = parseInt(card.id.replace(/\D/g, "").slice(-4) || "1", 10);
       const monster = PIXEL_MONSTER_ROSTER[numCode % PIXEL_MONSTER_ROSTER.length];
