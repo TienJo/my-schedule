@@ -15,11 +15,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&family=Anton&display=swap" rel="stylesheet">
   
   <style>
-    /* 讀取同目錄下的 Super Mario 64.ttf 字型檔（支援含空格與無空格路徑） */
+    /* 讀取同目錄下的 Super Mario 256 字型檔（支援含空格、無空格與 otf/ttf 路徑） */
     @font-face {
-      font-family: 'Super Mario 64';
-      src: url('./Super Mario 64.ttf') format('truetype'),
-           url('./SuperMario64.ttf') format('truetype');
+      font-family: 'Super Mario 256';
+      src: url('./SuperMario256.ttf') format('truetype'),
+           url('./Super Mario 256.ttf') format('truetype'),
+           url('./SuperMario256.otf') format('opentype'),
+           url('./Super Mario 256.otf') format('opentype');
       font-weight: normal;
       font-style: normal;
       font-display: swap;
@@ -34,7 +36,7 @@
       --text-color: #ffffff;
       
       --font-ui: "Space Mono", "Consolas", "Courier New", monospace;
-      --font-mario: 'Super Mario 64', 'Luckiest Guy', Impact, sans-serif;
+      --font-mario: 'Super Mario 256', 'Luckiest Guy', Impact, sans-serif;
       --font-p5: 'Anton', Impact, "Arial Black", sans-serif;
       --font-card: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
     }
