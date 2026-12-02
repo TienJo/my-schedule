@@ -546,19 +546,19 @@
     /* 左上角突出的貼紙標籤（使用 Super Mario 64 字體，純顯示星期幾） */
     .folder-sticker-tab {
       position: absolute;
-      top: -10px;
-      left: 6%;
+      top: -15px;
+      left: 5%;
       z-index: 5;
       background-color: #ffffff;
       color: var(--header-bg);
-      border: 2px solid var(--header-bg);
-      padding: 2px 8px 1px 8px;
+      border: 2.5px solid var(--header-bg);
+      padding: 3px 11px 2px 11px;
       font-family: var(--font-mario);
-      font-size: 12px;
-      line-height: 1.1;
-      letter-spacing: 0.8px;
+      font-size: 18px;
+      line-height: 1.05;
+      letter-spacing: 1px;
       transform: rotate(-3.5deg);
-      box-shadow: 2px 2px 0px var(--header-bg);
+      box-shadow: 3px 3px 0px var(--header-bg);
       pointer-events: none;
       transition: background-color 0.2s, color 0.2s, transform 0.2s;
     }
@@ -628,17 +628,16 @@
       z-index: 4;
       width: 100%;
       height: 100%;
-      padding: 18px 14px 12px 14px;
+      padding: 20px 14px 12px 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: center;
       color: #ffffff;
       pointer-events: none;
     }
 
     .schedule-container.is-expanded .folder-content-layer {
-      padding: 14px 12px 10px 12px;
+      padding: 15px 12px 10px 12px;
     }
 
     .day-folder.active .folder-content-layer {
@@ -649,16 +648,17 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: flex-start;
-      min-width: 0;
+      align-items: center;
+      width: 100%;
     }
 
     .folder-date-num {
       font-family: var(--font-mario);
-      font-size: clamp(26px, 2.5vw, 36px);
-      line-height: 0.95;
+      font-size: clamp(38px, 3.8vw, 54px);
+      line-height: 0.92;
       letter-spacing: 0.5px;
-      text-shadow: 2px 3px 0px rgba(0, 0, 0, 0.75);
+      text-align: center;
+      text-shadow: 3px 4px 0px rgba(0, 0, 0, 0.8);
     }
 
     .day-folder.active .folder-date-num {
@@ -666,26 +666,27 @@
     }
 
     .schedule-container.is-expanded .folder-date-num {
-      font-size: clamp(22px, 2vw, 28px);
+      font-size: clamp(30px, 2.9vw, 42px);
     }
 
-    /* 右下角卡帶計數標章（已移除 CLICK 與右側大數字） */
+    /* 右下角卡帶計數標章 */
     .folder-right-area {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       justify-content: flex-end;
-      align-self: flex-end;
-      flex-shrink: 0;
     }
 
     .folder-count-badge {
       font-family: var(--font-mario);
       background-color: var(--accent-color) !important;
       color: var(--header-bg) !important;
-      padding: 2px 6px 1px 6px;
-      font-size: 9.5px;
-      letter-spacing: 0.5px;
+      padding: 2px 8px 1px 8px;
+      font-size: 13px;
+      letter-spacing: 0.6px;
       transform: skewX(-6deg);
     }
 
