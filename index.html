@@ -413,7 +413,7 @@
     }
 
     /* ========================================================
-       21 日連續鍊條式無縫橫向拖曳波動軌道（不規則四邊形 P5 風格資料夾）
+       21 日連續鍊條式無縫橫向拖曳波動軌道（不規則四邊形資料夾）
        ======================================================== */
     .folder-wave-stage {
       position: relative;
@@ -475,20 +475,21 @@
       }
     }
 
-    /* 單一日期不規則四邊形資料夾外殼（比例參考 Mementos 區塊：約 2.05 : 1 寬扁斜切梯形） */
+    /* 單一日期不規則四邊形資料夾外殼 */
     .day-folder {
       position: relative;
-      aspect-ratio: 2.05 / 1;
-      min-height: 78px;
+      aspect-ratio: 1.78 / 1;
+      min-height: 86px;
       margin-top: 8px;
       cursor: pointer;
       animation: folderFloat 3.4s ease-in-out infinite;
       filter: drop-shadow(4px 5px 0px rgba(0, 0, 0, 0.85));
-      transition: transform 0.2s ease, filter 0.2s ease, min-height 0.4s ease;
+      transition: transform 0.2s ease, filter 0.2s ease, min-height 0.4s ease, aspect-ratio 0.4s ease;
     }
 
     .schedule-container.is-expanded .day-folder {
-      min-height: 66px;
+      aspect-ratio: 2.05 / 1;
+      min-height: 70px;
       margin-top: 6px;
     }
 
@@ -512,49 +513,49 @@
       z-index: 2;
     }
 
-    /* 週一至週日 7 種微調不規則四邊形比例（保留斜切張力與手繪錯落感） */
+    /* 週一至週日 7 種微調不規則四邊形比例 */
     .day-folder.poly-v0 {
-      --poly-outer: polygon(0% 11%, 96% 2%, 100% 91%, 4% 98%);
-      --poly-inner: polygon(2.8% 15%, 93.2% 6.5%, 97% 86.5%, 6.5% 93.5%);
+      --poly-outer: polygon(0% 10%, 96% 2%, 100% 92%, 4% 98%);
+      --poly-inner: polygon(2.8% 14.5%, 93.2% 6.8%, 97% 87%, 6.8% 93.2%);
     }
     .day-folder.poly-v1 {
-      --poly-outer: polygon(3% 4%, 100% 13%, 95% 97%, 0% 89%);
-      --poly-inner: polygon(5.8% 8.5%, 97% 17%, 92.2% 92.5%, 2.8% 84.5%);
+      --poly-outer: polygon(3% 4%, 100% 12%, 95% 97%, 0% 90%);
+      --poly-inner: polygon(5.8% 8.8%, 97% 16.5%, 92.2% 92.2%, 2.8% 85.2%);
     }
     .day-folder.poly-v2 {
-      --poly-outer: polygon(0% 14%, 98% 0%, 94% 94%, 3% 99%);
-      --poly-inner: polygon(2.8% 18%, 95% 4.8%, 91.2% 89.5%, 5.8% 94.5%);
+      --poly-outer: polygon(0% 13%, 98% 0%, 94% 94%, 3% 99%);
+      --poly-inner: polygon(2.8% 17.5%, 95% 5.2%, 91.2% 89.2%, 5.8% 94.2%);
     }
     .day-folder.poly-v3 {
-      --poly-outer: polygon(2% 2%, 97% 11%, 100% 96%, 0% 91%);
-      --poly-inner: polygon(4.8% 6.8%, 94.2% 15%, 97% 91.5%, 2.8% 86.5%);
+      --poly-outer: polygon(2% 2%, 97% 10%, 100% 96%, 0% 92%);
+      --poly-inner: polygon(4.8% 6.8%, 94.2% 14.5%, 97% 91.2%, 2.8% 87.2%);
     }
     .day-folder.poly-v4 {
       --poly-outer: polygon(0% 8%, 100% 3%, 96% 98%, 4% 92%);
-      --poly-inner: polygon(2.8% 12.5%, 97% 7.8%, 93.2% 93.5%, 6.8% 87.5%);
+      --poly-inner: polygon(2.8% 12.8%, 97% 7.8%, 93.2% 93.2%, 6.8% 87.2%);
     }
     .day-folder.poly-v5 {
-      --poly-outer: polygon(4% 12%, 96% 0%, 100% 90%, 1% 98%);
-      --poly-inner: polygon(6.8% 16%, 93.2% 4.8%, 97% 85.5%, 3.8% 93.5%);
+      --poly-outer: polygon(4% 11%, 96% 0%, 100% 91%, 1% 98%);
+      --poly-inner: polygon(6.8% 15.5%, 93.2% 5.2%, 97% 86.2%, 3.8% 93.2%);
     }
     .day-folder.poly-v6 {
-      --poly-outer: polygon(1% 3%, 99% 14%, 95% 98%, 0% 88%);
-      --poly-inner: polygon(3.8% 7.8%, 96% 18%, 92.2% 93.5%, 2.8% 83.5%);
+      --poly-outer: polygon(1% 3%, 99% 13%, 95% 98%, 0% 89%);
+      --poly-inner: polygon(3.8% 7.8%, 96% 17.5%, 92.2% 93.2%, 2.8% 84.2%);
     }
 
-    /* 左上角突出的 P5 風格不規則貼紙標籤（星期 / TODAY 徽章） */
+    /* 左上角突出的貼紙標籤（使用 Super Mario 64 字體，純顯示星期幾） */
     .folder-sticker-tab {
       position: absolute;
-      top: -9px;
+      top: -10px;
       left: 6%;
       z-index: 5;
       background-color: #ffffff;
       color: var(--header-bg);
       border: 2px solid var(--header-bg);
-      padding: 1px 7px;
-      font-family: var(--font-p5);
-      font-size: 11px;
-      line-height: 1.15;
+      padding: 2px 8px 1px 8px;
+      font-family: var(--font-mario);
+      font-size: 12px;
+      line-height: 1.1;
       letter-spacing: 0.8px;
       transform: rotate(-3.5deg);
       box-shadow: 2px 2px 0px var(--header-bg);
@@ -621,13 +622,13 @@
       color: var(--header-bg) !important;
     }
 
-    /* 資料夾內部資訊排版（模仿參考圖：左側狀態/日期 + 右側大型斜切區域編號） */
+    /* 資料夾內部資訊排版（Super Mario 64 字體日期 + 右下角 TAPE 數量） */
     .folder-content-layer {
       position: relative;
       z-index: 4;
       width: 100%;
       height: 100%;
-      padding: 15px 14px 10px 14px;
+      padding: 18px 14px 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -637,7 +638,7 @@
     }
 
     .schedule-container.is-expanded .folder-content-layer {
-      padding: 12px 12px 8px 12px;
+      padding: 14px 12px 10px 12px;
     }
 
     .day-folder.active .folder-content-layer {
@@ -653,66 +654,38 @@
     }
 
     .folder-date-num {
-      font-family: var(--font-p5);
-      font-size: clamp(32px, 3.1vw, 44px);
+      font-family: var(--font-mario);
+      font-size: clamp(26px, 2.5vw, 36px);
       line-height: 0.95;
-      letter-spacing: 1px;
-      transform: skewX(-6deg);
+      letter-spacing: 0.5px;
+      text-shadow: 2px 3px 0px rgba(0, 0, 0, 0.75);
+    }
+
+    .day-folder.active .folder-date-num {
+      text-shadow: none;
     }
 
     .schedule-container.is-expanded .folder-date-num {
-      font-size: clamp(26px, 2.5vw, 34px);
+      font-size: clamp(22px, 2vw, 28px);
     }
 
-    .folder-sub-status {
-      margin-top: 4px;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      padding: 1px 5px;
-      background-color: rgba(255, 255, 255, 0.16);
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .day-folder.active .folder-sub-status {
-      background-color: var(--header-bg);
-      color: var(--accent-color);
-    }
-
-    /* 右側大型區塊編號與卡帶計數（呼應圖中的 AREA 2 / AREA 4 大字比例） */
+    /* 右下角卡帶計數標章（已移除 CLICK 與右側大數字） */
     .folder-right-area {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      justify-content: center;
+      justify-content: flex-end;
+      align-self: flex-end;
       flex-shrink: 0;
     }
 
-    .folder-big-index {
-      font-family: var(--font-p5);
-      font-size: clamp(24px, 2.3vw, 32px);
-      line-height: 0.85;
-      color: rgba(255, 255, 255, 0.32);
-      transform: skewX(-8deg);
-      transition: color 0.2s;
-    }
-
-    .day-folder.is-today .folder-big-index {
-      color: var(--accent-color);
-    }
-
-    .day-folder.active .folder-big-index {
-      color: var(--header-bg);
-    }
-
     .folder-count-badge {
-      margin-top: 3px;
+      font-family: var(--font-mario);
       background-color: var(--accent-color) !important;
       color: var(--header-bg) !important;
-      font-weight: 700;
-      padding: 1px 5px;
-      font-size: 8.5px;
-      letter-spacing: 0.4px;
+      padding: 2px 6px 1px 6px;
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
       transform: skewX(-6deg);
     }
 
@@ -2456,7 +2429,6 @@
         if (isOpen) folder.classList.add("active");
 
         const stickerText = isToday ? `★ ${DAY_NAMES[dayIdx]}` : DAY_NAMES[dayIdx];
-        const statusText = isOpen ? "▼ OPEN" : (isToday ? "TODAY" : "CLICK");
 
         folder.innerHTML = `
           <div class="folder-poly-frame"></div>
@@ -2465,10 +2437,8 @@
           <div class="folder-content-layer">
             <div class="folder-left-info">
               <div class="folder-date-num">${mmdd}</div>
-              <div class="folder-sub-status">${statusText}</div>
             </div>
             <div class="folder-right-area">
-              <div class="folder-big-index">${dayIdx + 1}</div>
               <div class="folder-count-badge">${dayCardsCount} TAPE</div>
             </div>
           </div>
