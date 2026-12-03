@@ -1310,8 +1310,8 @@
     }
 
     .tape-card {
-      background-color: #ffffff;
-      color: var(--header-bg);
+      background-color: var(--nouveau-paper);
+      color: var(--nouveau-ink);
       cursor: grab;
       display: flex;
       align-items: center;
@@ -1319,22 +1319,15 @@
       width: 96%;
       margin: 0 auto;
       height: 36px;
-      padding: 0 10px;
-      border: 2px solid var(--header-bg);
-      box-shadow: 2px 2px 0px var(--header-bg);
+      padding: 0 12px;
+      border: 2px solid var(--nouveau-ink);
+      border-radius: 7px;
+      box-shadow:
+        inset 0 0 0 2px var(--nouveau-paper),
+        inset 0 0 0 3px var(--nouveau-ink),
+        2px 2px 0px rgba(0, 0, 0, 0.55);
       position: relative;
-      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-    }
-
-    .tape-card::before {
-      content: "";
-      position: absolute;
-      left: 2px;
-      top: 2px;
-      bottom: 2px;
-      width: 5px;
-      background: var(--card-accent, var(--header-bg));
-      opacity: 1;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
 
     .tape-card.passed-card {
@@ -1342,11 +1335,6 @@
       color: rgba(255, 255, 255, 0.45) !important;
       border-color: var(--header-bg) !important;
       box-shadow: 1px 1px 0px var(--header-bg);
-    }
-
-    .tape-card.passed-card::before {
-      background: var(--header-bg);
-      opacity: 0.2;
     }
 
     .tape-card.passed-card span {
@@ -1359,7 +1347,11 @@
 
     .tape-card.selected {
       border: 2px solid var(--accent-color) !important;
-      box-shadow: 0 0 10px var(--accent-color), 2px 2px 0px var(--header-bg) !important;
+      box-shadow:
+        inset 0 0 0 2px var(--nouveau-paper),
+        inset 0 0 0 3px var(--nouveau-ink),
+        0 0 10px var(--accent-color),
+        2px 2px 0px var(--header-bg) !important;
     }
 
     .tape-card:active {
@@ -1368,24 +1360,27 @@
     }
 
     .tape-card span {
-      font-family: var(--font-card);
-      font-size: 11px;
+      font-family: var(--font-mario-card);
+      font-size: 12px;
       font-weight: 700;
+      color: var(--nouveau-ink);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       pointer-events: none;
-      padding-left: 4px;
       letter-spacing: 0.5px;
     }
 
     .card-meta-code {
       font-family: var(--font-ui);
-      font-size: 8.5px;
-      opacity: 0.45;
+      font-size: 9px;
+      color: var(--nouveau-ink);
+      opacity: 0.65;
       pointer-events: none;
       font-weight: 700;
       letter-spacing: 0.5px;
+      margin-left: 8px;
+      flex-shrink: 0;
     }
 
     .system-toast {
@@ -3066,25 +3061,12 @@
        ======================================================== */
     const ART_NOUVEAU_SPRITE_URL = "/assets/aistudio/image_573f251b.png";
 
+    const UNIFIED_ART_NOUVEAU_FRAME_KEY = "swirl";
+
     const ART_NOUVEAU_FRAMES = {
-      vine:  { x: 10,  y: 41,  w: 313, h: 448, optCy: 49.5, safeW: 66 },
-      arch:  { x: 354, y: 39,  w: 316, h: 449, optCy: 45.5, safeW: 62 },
-      knot:  { x: 706, y: 38,  w: 310, h: 445, optCy: 49.5, safeW: 56 },
-      wave:  { x: 13,  y: 537, w: 302, h: 454, optCy: 36.0, safeW: 72 },
-      swirl: { x: 352, y: 539, w: 321, h: 447, optCy: 47.0, safeW: 70 },
-      dome:  { x: 710, y: 542, w: 301, h: 448, optCy: 47.5, safeW: 64 }
+      swirl: { x: 352, y: 539, w: 321, h: 447, optCy: 47.0, safeW: 70 }
     };
 
-    const ART_NOUVEAU_ATTR_MAP = {
-      work:  "vine",
-      study: "arch",
-      sport: "wave",
-      fun:   "swirl",
-      life:  "dome",
-      art:   "knot"
-    };
-
-    const ART_NOUVEAU_KEY_ORDER = ["vine", "arch", "wave", "swirl", "dome", "knot"];
     const ART_NOUVEAU_MASK_CACHE = {};
     const ART_NOUVEAU_DATA_URLS = {};
     let artNouveauSpriteLoading = false;
@@ -3246,12 +3228,8 @@
       return [clean.slice(0, mid), clean.slice(mid)];
     }
 
-    function resolveArtNouveauFrameKey(card, fallbackIdx = 0, isAddCard = false) {
-      if (isAddCard) return "swirl";
-      if (card && card.attr && ART_NOUVEAU_ATTR_MAP[card.attr]) {
-        return ART_NOUVEAU_ATTR_MAP[card.attr];
-      }
-      return ART_NOUVEAU_KEY_ORDER[Math.abs(fallbackIdx) % ART_NOUVEAU_KEY_ORDER.length];
+    function resolveArtNouveauFrameKey() {
+      return UNIFIED_ART_NOUVEAU_FRAME_KEY;
     }
 
     function buildCenteredTitleSvg(titleText, frameInfo, isAddCard = false) {
@@ -3309,7 +3287,7 @@
 
     function buildArtNouveauCardVisualHtml(card, fallbackIdx = 0, isAddCard = false) {
       const frameKey = resolveArtNouveauFrameKey(card, fallbackIdx, isAddCard);
-      const frameInfo = ART_NOUVEAU_FRAMES[frameKey] || ART_NOUVEAU_FRAMES.vine;
+      const frameInfo = ART_NOUVEAU_FRAMES[frameKey] || ART_NOUVEAU_FRAMES.swirl;
       const dataUrl = ART_NOUVEAU_DATA_URLS[frameKey] || "";
       const titleText = isAddCard ? "ADD CARD" : ((card.text || card.enTitle || "TASK").trim());
       const imgClass = dataUrl ? "nouveau-frame-img" : "nouveau-frame-img is-loading";
