@@ -12,7 +12,7 @@
   <!-- 引入等寬英數輔助字體與備援字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&family=Anton&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Luckiest+Guy&family=Anton&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
   
   <style>
     /* 讀取同目錄下的 Super Mario 256 字型檔（支援含空格、無空格與 otf/ttf 路徑） */
@@ -35,10 +35,12 @@
       --accent-color: #a8b090;   /* 柔和灰綠系：TODAY按鈕、時間文字、選取光暈 */
       --red-accent: #a80008;     /* 紅色系：TODAY星形、紅色彩帶、計數圓標 */
       --text-color: #ffffff;
+      --nouveau-paper: #dadfd0;  /* 新藝術卡牌底紙色（由系統強調色自動提亮） */
+      --nouveau-ink: #000a38;    /* 新藝術雕花外框與置中標題墨色（由系統黑與主色調和） */
       
       --font-ui: "Space Mono", "Consolas", "Courier New", monospace;
-      --font-pixel: "Silkscreen", "Space Mono", monospace;
       --font-mario: 'Super Mario 256', 'Luckiest Guy', Impact, sans-serif;
+      --font-mario-card: 'Super Mario 256', 'Noto Sans TC', 'Luckiest Guy', Impact, sans-serif;
       --font-p5: 'Anton', Impact, "Arial Black", sans-serif;
       --font-card: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
     }
@@ -440,9 +442,26 @@
       overflow: hidden;
     }
 
+    /* 動態鎖鏈畫布層（位於 21 日貼紙後方，隨波浪與橫向拖曳即時連動） */
+    .folder-chain-canvas {
+      position: absolute;
+      top: -44px;
+      left: 0;
+      width: 100%;
+      height: calc(100% + 88px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .schedule-container.is-expanded .folder-chain-canvas {
+      top: 0;
+      height: 100%;
+    }
+
     /* 300% 寬度的連續鍊條軌道（包含上一週 7 天 + 本週 7 天 + 下一週 7 天） */
     .folder-chain-track {
       position: relative;
+      z-index: 2;
       width: 300%;
       display: flex;
       align-items: center;
@@ -884,12 +903,21 @@
       pointer-events: none;
     }
 
+    /* 全域 SVG 雙色濾鏡定義容器（不可設 display:none，避免瀏覽器停用濾鏡） */
+    .tarot-svg-defs {
+      position: fixed;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
     .drag-card-ghost-host {
       position: fixed;
       top: -9999px;
       left: -9999px;
-      width: 154px;
-      height: 224px;
+      width: 152px;
+      height: 220px;
       pointer-events: none;
       z-index: -1;
     }
@@ -898,10 +926,10 @@
       position: relative;
       bottom: 0;
       left: 0;
-      width: 154px;
-      height: 224px;
+      width: 152px;
+      height: 220px;
       transform: none !important;
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7));
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.72));
     }
 
     .spire-hand-fan {
@@ -911,13 +939,15 @@
       pointer-events: auto;
       padding: 0 24px;
       position: relative;
+      --card-w: clamp(142px, 10.4vw, 188px);
+      --card-h: calc(var(--card-w) * 1.45);
     }
 
     .spire-card-slot {
-      width: clamp(134px, 9.5vw, 180px);
-      height: clamp(132px, 15.8vh, 182px);
+      width: var(--card-w);
+      height: clamp(148px, 18vh, 206px);
       position: relative;
-      margin-left: var(--overlap, -14px);
+      margin-left: var(--overlap, -16px);
       cursor: grab;
       user-select: none;
       flex-shrink: 0;
@@ -929,7 +959,7 @@
     }
 
     .spire-card-slot:hover {
-      margin-left: 10px;
+      margin-left: 12px;
       margin-right: 18px;
       z-index: 80 !important;
     }
@@ -942,90 +972,92 @@
       cursor: grabbing;
     }
 
-    /* 44x64 復古 Pixel Art 行動塔羅卡容器（全向量像素外框＋內插畫＋底部銀灰名牌） */
+    /* 標準圓角矩形卡牌＋新藝術雕花外框（滿版填滿）＋置中 Super Mario 256 文字 */
     .spire-card-visual {
       position: absolute;
-      bottom: clamp(-68px, -5.6vh, -44px);
+      bottom: calc(var(--card-h) * -0.22);
       left: 0;
-      width: clamp(134px, 9.5vw, 180px);
-      height: clamp(195px, 13.8vw, 262px);
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      padding: 0;
-      color: #090915;
-      display: block;
+      width: var(--card-w);
+      height: var(--card-h);
+      background-color: var(--nouveau-paper);
+      border: 2px solid var(--nouveau-ink);
+      border-radius: 9px;
+      padding: 1.5%;
+      color: var(--nouveau-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
       opacity: 1;
-      overflow: visible;
+      overflow: hidden;
       transform-origin: bottom center;
       transform: translateY(var(--arc-y, 0px)) rotate(var(--fan-rot, 0deg));
-      filter: drop-shadow(-3px 5px 0px rgba(0, 0, 0, 0.72));
+      box-shadow:
+        -3px 6px 14px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35);
       transition:
-        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.22s ease;
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease;
     }
 
     .spire-card-slot:hover .spire-card-visual,
     .spire-card-slot.radial-open .spire-card-visual {
-      transform: translateY(-74px) rotate(0deg) scale(1.12) !important;
-      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.88));
+      transform: translateY(calc(var(--card-h) * -0.26)) rotate(0deg) scale(1.1) !important;
+      box-shadow:
+        0 0 0 2px var(--nouveau-paper),
+        0 18px 34px rgba(0, 0, 0, 0.85);
     }
 
     .spire-card-slot.selected .spire-card-visual {
-      filter: drop-shadow(0 0 3px var(--accent-color)) drop-shadow(-3px 5px 0px rgba(0, 0, 0, 0.85));
+      box-shadow:
+        0 0 0 2.5px var(--accent-color),
+        0 0 18px rgba(168, 176, 144, 0.55),
+        -3px 6px 14px rgba(0, 0, 0, 0.72);
     }
 
-    .pixel-action-card-svg {
+    .nouveau-card-inner {
+      position: relative;
       width: 100%;
       height: 100%;
-      display: block;
-      image-rendering: pixelated;
-      shape-rendering: crispEdges;
     }
 
-    .pixel-card-nameplate {
+    .nouveau-frame-img {
       position: absolute;
-      left: 11.4%;
-      right: 11.4%;
-      top: 9.2%;
-      height: 15.6%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-      text-align: center;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       pointer-events: none;
-      overflow: hidden;
+      user-select: none;
     }
 
-    .pixel-card-name-text {
-      font-family: var(--font-pixel), var(--font-card);
-      font-size: clamp(10px, 0.82vw, 14px);
-      font-weight: 700;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #090915;
+    .nouveau-frame-img.is-loading {
+      opacity: 0;
+    }
+
+    .nouveau-title-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .nouveau-title-text {
+      font-family: var(--font-mario-card);
+      font-weight: 400;
+      fill: var(--nouveau-ink);
+      text-anchor: middle;
+      dominant-baseline: central;
       letter-spacing: 0.4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+      user-select: none;
     }
 
-    .pixel-card-name-text.is-cjk {
-      font-family: var(--font-card);
-      font-size: clamp(10.5px, 0.84vw, 14px);
+    .nouveau-title-text.is-cjk {
+      font-family: 'Super Mario 256', 'Noto Sans TC', var(--font-card);
       font-weight: 900;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      letter-spacing: 0.2px;
-      text-transform: none;
+      letter-spacing: 1px;
     }
 
     .forge-attr-dot {
@@ -1478,6 +1510,7 @@
 
     <!-- 21 日連續鍊條波動漂浮資料夾列（按住左右拖動可無縫滑動切換上下週次） -->
     <div class="folder-wave-stage" id="folder-wave-stage">
+      <canvas class="folder-chain-canvas" id="folder-chain-canvas" aria-hidden="true"></canvas>
       <div class="folder-chain-track" id="folder-chain-track">
         <div class="folder-wave-row" id="folder-wave-row"></div>
       </div>
@@ -1547,7 +1580,7 @@
     const MONTH_ABBR = ["JAN.", "FEB.", "MAR.", "APR.", "MAY.", "JUN.", "JUL.", "AUG.", "SEP.", "OCT.", "NOV.", "DEC."];
 
     function parseHexColor(hex) {
-      let c = hex.replace("#", "");
+      let c = String(hex || "#000000").replace("#", "");
       if (c.length === 3) c = c.split("").map(x => x + x).join("");
       const num = parseInt(c, 16);
       return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
@@ -1555,6 +1588,17 @@
 
     function rgbToHex(r, g, b) {
       return "#" + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("");
+    }
+
+    function mixHexColors(hexA, hexB, ratioB) {
+      const a = parseHexColor(hexA);
+      const b = parseHexColor(hexB);
+      const t = Math.max(0, Math.min(1, ratioB));
+      return rgbToHex(
+        a.r + (b.r - a.r) * t,
+        a.g + (b.g - a.g) * t,
+        a.b + (b.b - a.b) * t
+      );
     }
 
     function lightenColor(hex, percent) {
@@ -1581,12 +1625,12 @@
       const accent = state.theme["--accent-color"] || "#a8b090";
 
       return {
-        work:  { label: "工作", tarot: "explore", altTarot: "use",  color: accent },
-        study: { label: "學習", tarot: "speak",   altTarot: "use",  color: accent },
-        sport: { label: "運動", tarot: "force",   altTarot: "force",color: accent },
-        fun:   { label: "娛樂", tarot: "react",   altTarot: "hide", color: accent },
-        life:  { label: "生活", tarot: "move",    altTarot: "hide", color: accent },
-        art:   { label: "創作", tarot: "seduce",  altTarot: "react",color: accent }
+        work:  { label: "工作", tarot: "ace",    arcana: "ACE of SWORDS",    color: accent },
+        study: { label: "學習", tarot: "page",   arcana: "PAGE of SWORDS",   color: accent },
+        sport: { label: "運動", tarot: "knight", arcana: "KNIGHT of SWORDS", color: accent },
+        fun:   { label: "娛樂", tarot: "eight",  arcana: "EIGHT of SWORDS",  color: accent },
+        life:  { label: "生活", tarot: "king",   arcana: "KING of SWORDS",   color: accent },
+        art:   { label: "創作", tarot: "queen",  arcana: "QUEEN of SWORDS",  color: accent }
       };
     }
 
@@ -1735,6 +1779,7 @@
       updateWeekTimeline();
       initGoogleAuthSettings();
       initChainDragPhysics();
+      initDynamicWaveChain();
 
       document.addEventListener("click", () => {
         const modal = document.getElementById("settings-modal");
@@ -1882,6 +1927,258 @@
       stage.addEventListener("touchend", () => {
         if (chainDragActive) onPointerUp();
       });
+    }
+
+    /* ========================================================
+       動態隨波鎖鏈引擎（即時追蹤 21 日貼紙波形＋橫向流動咬合鎖鏈）
+       ======================================================== */
+    function initDynamicWaveChain() {
+      const stage = document.getElementById("folder-wave-stage");
+      const canvas = document.getElementById("folder-chain-canvas");
+      const waveRow = document.getElementById("folder-wave-row");
+      const container = document.getElementById("schedule-container");
+      if (!stage || !canvas || !waveRow) return;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      // 依週內 7 段間隙微調弧峰與弧谷，精準還原橫向隨波穿過資料夾之間的曲線走向
+      const GAP_ARCH = [-22, 26, 20, 4, 16, 4, 6];
+      let expandLerp = 0;
+      let startTs = performance.now();
+
+      function traceStadium(c, len, h) {
+        const r = Math.min(len * 0.5, h * 0.5);
+        const x = -len * 0.5;
+        const y = -h * 0.5;
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + len - r, y);
+        c.arc(x + len - r, 0, r, -Math.PI * 0.5, Math.PI * 0.5);
+        c.lineTo(x + r, y + h);
+        c.arc(x + r, 0, r, Math.PI * 0.5, -Math.PI * 0.5);
+        c.closePath();
+      }
+
+      function catmullRom(p0, p1, p2, p3, t) {
+        const t2 = t * t;
+        const t3 = t2 * t;
+        return 0.5 * (
+          (2 * p1) +
+          (-p0 + p2) * t +
+          (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+          (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+        );
+      }
+
+      function renderFrame(now) {
+        requestAnimationFrame(renderFrame);
+        if (document.hidden || isWeekViewMode) return;
+
+        const viewW = canvas.clientWidth;
+        const viewH = canvas.clientHeight;
+        if (viewW <= 0 || viewH <= 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(viewW * dpr);
+        const targetH = Math.round(viewH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const folders = waveRow.children;
+        const n = folders.length;
+        if (n < 3) return;
+
+        const isExpanded = container && container.classList.contains("is-expanded");
+        const targetExpand = isExpanded ? 1 : 0;
+        expandLerp += (targetExpand - expandLerp) * 0.14;
+
+        const canvasRect = canvas.getBoundingClientRect();
+        const anchors = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const r = folders[i].getBoundingClientRect();
+          anchors[i] = {
+            x: (r.left + r.width * 0.5) - canvasRect.left,
+            y: (r.top + r.height * 0.47) - canvasRect.top
+          };
+        }
+
+        // 外推頭尾控制點以保持 21 日左右邊緣切線平滑
+        const pFirst = {
+          x: anchors[0].x * 2 - anchors[1].x,
+          y: anchors[0].y * 2 - anchors[1].y
+        };
+        const pLast = {
+          x: anchors[n - 1].x * 2 - anchors[n - 2].x,
+          y: anchors[n - 1].y * 2 - anchors[n - 2].y
+        };
+
+        const baseScale = Math.max(0.72, Math.min(1.18, viewW / 1440));
+        const sc = baseScale * (1 - 0.36 * expandLerp);
+        const waveInfluence = 1 - 0.92 * expandLerp;
+        const tSec = (now - startTs) * 0.001;
+
+        const SUBDIV = 18;
+        const pts = [];
+        for (let i = 0; i < n - 1; i++) {
+          const p0 = i === 0 ? pFirst : anchors[i - 1];
+          const p1 = anchors[i];
+          const p2 = anchors[i + 1];
+          const p3 = i + 2 >= n ? pLast : anchors[i + 2];
+          const gapArch = GAP_ARCH[i % 7];
+
+          const startStep = i === 0 ? 0 : 1;
+          for (let step = startStep; step <= SUBDIV; step++) {
+            const t = step / SUBDIV;
+            const bx = catmullRom(p0.x, p1.x, p2.x, p3.x, t);
+            const by = catmullRom(p0.y, p1.y, p2.y, p3.y, t);
+            const archY = gapArch * Math.sin(Math.PI * t) * waveInfluence * sc;
+            const rippleY = Math.sin((i + t) * 1.45 - tSec * 2.5) * (7.5 * waveInfluence * sc);
+            pts.push({ x: bx, y: by + archY + rippleY });
+          }
+        }
+
+        // 累計弧長供等距配置咬合鎖鏈環節
+        const cumLen = new Float64Array(pts.length);
+        cumLen[0] = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const dx = pts[i].x - pts[i - 1].x;
+          const dy = pts[i].y - pts[i - 1].y;
+          cumLen[i] = cumLen[i - 1] + Math.hypot(dx, dy);
+        }
+        const totalLen = cumLen[pts.length - 1];
+        if (totalLen <= 1) return;
+
+        const pitch = 22 * sc;
+        const flowSpeed = 24 * sc;
+        const flowOffset = (tSec * flowSpeed) % (pitch * 2);
+
+        const visibleLinks = [];
+        let seg = 0;
+        for (let k = 0; ; k++) {
+          const targetS = k * pitch + flowOffset;
+          if (targetS >= totalLen) break;
+          while (seg < pts.length - 2 && cumLen[seg + 1] < targetS) {
+            seg++;
+          }
+          const segLen = Math.max(cumLen[seg + 1] - cumLen[seg], 1e-4);
+          const frac = (targetS - cumLen[seg]) / segLen;
+          const a = pts[seg];
+          const b = pts[seg + 1];
+          const x = a.x + (b.x - a.x) * frac;
+          if (x < -72 || x > viewW + 72) continue;
+
+          const y = a.y + (b.y - a.y) * frac;
+          const angle = Math.atan2(b.y - a.y, b.x - a.x);
+          visibleLinks.push({ x, y, angle, isFlat: (k % 2 === 0) });
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, viewW, viewH);
+        if (visibleLinks.length === 0) return;
+
+        const ringLen = 32 * sc;
+        const ringH = 15.6 * sc;
+        const tubeW = 4.6 * sc;
+        const edgeLen = 30 * sc;
+        const edgeH = 5.6 * sc;
+
+        // Pass 1：統一白色貼紙外輪廓＋硬陰影（與日期貼紙視覺語言一致）
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 4 * sc;
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#ffffff";
+        ctx.fillStyle = "#ffffff";
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        for (let i = 0; i < visibleLinks.length; i++) {
+          const L = visibleLinks[i];
+          ctx.save();
+          ctx.translate(L.x, L.y);
+          ctx.rotate(L.angle);
+          if (L.isFlat) {
+            traceStadium(ctx, ringLen, ringH);
+            ctx.lineWidth = tubeW + 5.6 * sc;
+            ctx.stroke();
+          } else {
+            traceStadium(ctx, edgeLen + 5.6 * sc, edgeH + 5.6 * sc);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Pass 2：正面鏤空橢圓鏈環（粗黑外框＋深鍛鐵環身＋銀白金屬高光）
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        for (let i = 0; i < visibleLinks.length; i++) {
+          const L = visibleLinks[i];
+          if (!L.isFlat) continue;
+          ctx.save();
+          ctx.translate(L.x, L.y);
+          ctx.rotate(L.angle);
+
+          traceStadium(ctx, ringLen, ringH);
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = tubeW + 2.6 * sc;
+          ctx.stroke();
+
+          ctx.strokeStyle = "#141620";
+          ctx.lineWidth = tubeW;
+          ctx.stroke();
+
+          // 頂部金屬反光線
+          const hiHalf = (ringLen - ringH) * 0.44;
+          ctx.beginPath();
+          ctx.moveTo(-hiHalf, -ringH * 0.5 - 0.5 * sc);
+          ctx.lineTo(hiHalf, -ringH * 0.5 - 0.5 * sc);
+          ctx.strokeStyle = "#e6ebf5";
+          ctx.lineWidth = 1.6 * sc;
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // Pass 3：側向咬合連桿（貫穿左右鏤空環孔，形成清晰立體鐵鏈咬合感）
+        for (let i = 0; i < visibleLinks.length; i++) {
+          const L = visibleLinks[i];
+          if (L.isFlat) continue;
+          ctx.save();
+          ctx.translate(L.x, L.y);
+          ctx.rotate(L.angle);
+
+          traceStadium(ctx, edgeLen + 2.6 * sc, edgeH + 2.6 * sc);
+          ctx.fillStyle = "#000000";
+          ctx.fill();
+
+          traceStadium(ctx, edgeLen, edgeH);
+          ctx.fillStyle = "#1d202e";
+          ctx.fill();
+
+          // 連桿上方銀白金屬高光條
+          ctx.save();
+          ctx.translate(0, -1.0 * sc);
+          traceStadium(ctx, edgeLen - 5.2 * sc, 2.0 * sc);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.restore();
+
+          // 兩端與橢圓環內壁咬合處的微小黑線陰影刻痕
+          const notchX = edgeLen * 0.30;
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(-notchX - 0.9 * sc, -edgeH * 0.5, 1.8 * sc, edgeH);
+          ctx.fillRect(notchX - 0.9 * sc, -edgeH * 0.5, 1.8 * sc, edgeH);
+
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
     }
 
     /* ========================================================
@@ -2178,9 +2475,7 @@
       if (document.getElementById("picker-accent")) document.getElementById("picker-accent").value = state.theme["--accent-color"] || "#a8b090";
       if (document.getElementById("picker-red")) document.getElementById("picker-red").value = state.theme["--red-accent"] || "#a80008";
 
-      for (const k in PIXEL_TAROT_SVG_CACHE) {
-        delete PIXEL_TAROT_SVG_CACHE[k];
-      }
+      updateTarotDuotoneFilter();
       renderAllCards();
     }
 
@@ -2767,415 +3062,264 @@
     }
 
     /* ========================================================
-       44x64 PIXEL ART 行動塔羅卡生成引擎（參照 Action Cards 像素風格）
+       新藝術（Art Nouveau）雕花外框純淨卡牌渲染引擎（僅外框＋置中文字，即時連動系統配色）
        ======================================================== */
-    function getTarotPalettes() {
+    const ART_NOUVEAU_SPRITE_URL = "/assets/aistudio/image_573f251b.png";
+
+    const ART_NOUVEAU_FRAMES = {
+      vine:  { x: 10,  y: 41,  w: 313, h: 448, optCy: 49.5, safeW: 66 },
+      arch:  { x: 354, y: 39,  w: 316, h: 449, optCy: 45.5, safeW: 62 },
+      knot:  { x: 706, y: 38,  w: 310, h: 445, optCy: 49.5, safeW: 56 },
+      wave:  { x: 13,  y: 537, w: 302, h: 454, optCy: 36.0, safeW: 72 },
+      swirl: { x: 352, y: 539, w: 321, h: 447, optCy: 47.0, safeW: 70 },
+      dome:  { x: 710, y: 542, w: 301, h: 448, optCy: 47.5, safeW: 64 }
+    };
+
+    const ART_NOUVEAU_ATTR_MAP = {
+      work:  "vine",
+      study: "arch",
+      sport: "wave",
+      fun:   "swirl",
+      life:  "dome",
+      art:   "knot"
+    };
+
+    const ART_NOUVEAU_KEY_ORDER = ["vine", "arch", "wave", "swirl", "dome", "knot"];
+    const ART_NOUVEAU_MASK_CACHE = {};
+    const ART_NOUVEAU_DATA_URLS = {};
+    let artNouveauSpriteLoading = false;
+    let artNouveauPalette = { paperHex: "#dadfd0", inkHex: "#000a38" };
+
+    function getRelativeLum(hex) {
+      const { r, g, b } = parseHexColor(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function computeArtNouveauPalette() {
+      const baseBg = state.theme["--bg-color"] || "#002be8";
+      const headerBg = state.theme["--header-bg"] || "#000000";
       const accent = state.theme["--accent-color"] || "#a8b090";
-      const header = state.theme["--header-bg"] || "#000000";
 
-      return {
-        explore: { hi: lightenColor(accent, 40), mid: accent, deep: darkenColor(accent, 40), ink: "#080917" },
-        speak:   { hi: lightenColor(accent, 40), mid: accent, deep: darkenColor(accent, 40), ink: "#0a0a16" },
-        force:   { hi: lightenColor(accent, 40), mid: accent, deep: darkenColor(accent, 40), ink: "#0d0810" },
-        react:   { hi: lightenColor(accent, 30), mid: accent, deep: darkenColor(accent, 50), ink: "#0a0616" },
-        move:    { hi: lightenColor(accent, 50), mid: accent, deep: darkenColor(accent, 30), ink: "#080c12" },
-        seduce:  { hi: lightenColor(accent, 30), mid: accent, deep: darkenColor(accent, 40), ink: "#0d0714" },
-        use:     { hi: lightenColor(accent, 50), mid: accent, deep: darkenColor(accent, 30), ink: "#0c080e" },
-        hide:    { hi: lightenColor(header, 60), mid: header === "#000000" ? "#333333" : header, deep: "#111111", ink: "#080614" },
-        wait:    { hi: "#ffffff", mid: "#c7ced8", deep: "#747d8c", ink: "#090b16" }
-      };
+      // 底紙以系統強調色提亮形成溫潤卡紙感，雕花外框與文字則由系統黑與主色調和確保高對比
+      const paperHex = mixHexColors(accent, "#ffffff", 0.56);
+      let inkHex = mixHexColors(headerBg, baseBg, 0.24);
+      const paperL = getRelativeLum(paperHex);
+      const inkL = getRelativeLum(inkHex);
+      if (Math.abs(paperL - inkL) < 0.38) {
+        inkHex = paperL >= 0.5 ? "#080b18" : "#f6f7f2";
+      }
+      return { paperHex, inkHex };
     }
 
-    const PIXEL_TAROT_SVG_CACHE = {};
+    function extractArtNouveauFrameMasks(img) {
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = img.naturalWidth || 1024;
+      srcCanvas.height = img.naturalHeight || 1024;
+      const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+      sctx.drawImage(img, 0, 0);
 
-    class PixelArtGrid {
-      constructor(w, h) {
-        this.w = w;
-        this.h = h;
-        this.cells = new Array(w * h).fill(null);
-      }
-      set(x, y, col) {
-        const ix = Math.round(x), iy = Math.round(y);
-        if (ix >= 0 && iy >= 0 && ix < this.w && iy < this.h) {
-          this.cells[iy * this.w + ix] = col;
-        }
-      }
-      rect(x, y, w, h, col) {
-        for (let yy = y; yy < y + h; yy++) {
-          for (let xx = x; xx < x + w; xx++) this.set(xx, yy, col);
-        }
-      }
-      ditherRect(x, y, w, h, c1, c2) {
-        for (let yy = y; yy < y + h; yy++) {
-          for (let xx = x; xx < x + w; xx++) {
-            this.set(xx, yy, ((xx + yy) & 1) === 0 ? c1 : c2);
-          }
-        }
-      }
-      line(x0, y0, x1, y1, col) {
-        x0 = Math.round(x0); y0 = Math.round(y0);
-        x1 = Math.round(x1); y1 = Math.round(y1);
-        const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
-        const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-        let err = dx - dy;
-        while (true) {
-          this.set(x0, y0, col);
-          if (x0 === x1 && y0 === y1) break;
-          const e2 = err * 2;
-          if (e2 > -dy) { err -= dy; x0 += sx; }
-          if (e2 < dx)  { err += dx; y0 += sy; }
-        }
-      }
-      thickLine(x0, y0, x1, y1, r, col) {
-        const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * 2;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          this.disc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, col);
-        }
-      }
-      disc(cx, cy, r, col) {
-        const r2 = r * r;
-        for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
-          for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-            const dx = x - cx, dy = y - cy;
-            if (dx * dx + dy * dy <= r2) this.set(x, y, col);
-          }
-        }
-      }
-      ring(cx, cy, r, col) {
-        for (let a = 0; a < 360; a += 4) {
-          const rad = a * Math.PI / 180;
-          this.set(cx + Math.cos(rad) * r, cy + Math.sin(rad) * r, col);
-        }
-      }
-      poly(pts, col) {
-        let minY = this.h, maxY = 0;
-        for (const [, py] of pts) {
-          if (py < minY) minY = py;
-          if (py > maxY) maxY = py;
-        }
-        for (let y = Math.max(0, Math.floor(minY)); y <= Math.min(this.h - 1, Math.ceil(maxY)); y++) {
-          const xs = [];
-          for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-            const [xi, yi] = pts[i], [xj, yj] = pts[j];
-            if ((yi > y) !== (yj > y)) {
-              xs.push(xi + (y - yi) * (xj - xi) / (yj - yi));
-            }
-          }
-          xs.sort((a, b) => a - b);
-          for (let k = 0; k < xs.length; k += 2) {
-            const xStart = Math.ceil(xs[k]), xEnd = Math.floor(xs[k + 1]);
-            for (let x = xStart; x <= xEnd; x++) this.set(x, y, col);
-          }
-        }
-      }
-      toRects(ox = 0, oy = 0) {
-        let out = "";
-        for (let y = 0; y < this.h; y++) {
-          let x = 0;
-          while (x < this.w) {
-            const col = this.cells[y * this.w + x];
-            if (!col) { x++; continue; }
-            let run = 1;
-            while (x + run < this.w && this.cells[y * this.w + x + run] === col) run++;
-            out += `<rect x="${ox + x}" y="${oy + y}" width="${run}" height="1" fill="${col}"/>`;
-            x += run;
-          }
-        }
-        return out;
-      }
-    }
-
-    function paintTarotScene(art, themeKey, P) {
-      const { hi, mid, deep, ink } = P;
-      const W = art.w, H = art.h; // 34 x 43
-      art.rect(0, 0, W, H, ink);
-
-      if (themeKey === "explore") {
-        // EXPLORE: 放射星芒羅盤太陽＋孤峰斗篷剪影＋波浪層疊山脊
-        [[3,3],[29,4],[6,8],[30,12],[4,19],[31,22],[2,12],[27,2],[10,2]].forEach(([x,y]) => art.set(x, y, mid));
-        // 16 道放射光束
-        const cx = 17, cy = 14;
-        for (let i = 0; i < 16; i++) {
-          const a = (i * 22.5) * Math.PI / 180;
-          const len = i % 2 === 0 ? 14 : 10;
-          art.line(cx, cy, cx + Math.cos(a) * len, cy + Math.sin(a) * len, i % 2 === 0 ? hi : mid);
-          if (i % 2 === 0) {
-            art.line(cx + Math.cos(a + 0.08) * 4, cy + Math.sin(a + 0.08) * 4, cx + Math.cos(a) * (len - 2), cy + Math.sin(a) * (len - 2), mid);
-          }
-        }
-        art.disc(cx, cy, 5.2, ink);
-        art.disc(cx, cy, 4.1, mid);
-        art.disc(cx, cy, 2.3, ink);
-        art.disc(cx + 1, cy - 1, 1.1, hi);
-        // 底部孤峰披風塔影
-        art.poly([[17, 17], [24, 34], [11, 34]], mid);
-        art.poly([[17, 18], [21, 33], [15, 33]], hi);
-        art.poly([[17, 21], [15, 33], [11, 33]], deep);
-        // 前景層疊波浪山脊
-        for (let row = 0; row < 3; row++) {
-          const yBase = 32 + row * 4;
-          art.poly([[0, yBase + 4], [8, yBase - 1], [18, yBase + 2], [27, yBase - 2], [33, yBase + 1], [33, H], [0, H]], row === 1 ? hi : mid);
-          art.line(0, yBase + 3, 8, yBase - 2, ink);
-          art.line(8, yBase - 2, 18, yBase + 1, ink);
-          art.line(18, yBase + 1, 27, yBase - 3, ink);
-          art.line(27, yBase - 3, 33, yBase, ink);
-        }
-      } else if (themeKey === "speak") {
-        // SPEAK: 巴別金字塔高塔＋垂直降落金色光柱＋星雨
-        // 垂直金色光柱
-        art.rect(3, 12, 2, 14, mid); art.rect(3, 18, 2, 6, hi); art.disc(4, 26, 2, hi);
-        art.rect(19, 2, 2, 10, hi); art.rect(18, 8, 3, 4, mid);
-        art.rect(28, 6, 2, 17, mid); art.rect(28, 12, 2, 9, hi); art.disc(29, 23, 2, hi);
-        [[7,4],[12,7],[25,4],[31,10],[10,13],[25,14]].forEach(([x,y]) => art.set(x, y, hi));
-        // 階梯聖塔主體
-        const tiers = [
-          { y: 12, x: 13, w: 8, h: 4 },
-          { y: 16, x: 11, w: 12, h: 5 },
-          { y: 21, x: 8,  w: 17, h: 5 },
-          { y: 26, x: 5,  w: 22, h: 6 },
-          { y: 32, x: 3,  w: 26, h: 5 }
-        ];
-        tiers.forEach((t, idx) => {
-          art.rect(t.x, t.y, t.w, t.h, idx % 2 === 0 ? hi : mid);
-          art.rect(t.x, t.y + t.h - 1, t.w, 1, ink);
-          // 拱門像素窗
-          for (let wx = t.x + 2; wx < t.x + t.w - 2; wx += 3) {
-            art.rect(wx, t.y + 1, 1, Math.min(2, t.h - 2), ink);
-          }
-        });
-        // 斜向光影與底座光池
-        art.poly([[0, 38], [33, 33], [33, H], [0, H]], hi);
-        art.poly([[0, 39], [16, 36], [10, H], [0, H]], mid);
-        art.line(0, 38, 33, 33, ink);
-        art.line(0, 39, 33, 34, ink);
-      } else if (themeKey === "force") {
-        // FORCE: 鐵拳橫擊碎石＋動態衝擊波紋
-        // 背景炙紅斜光區塊
-        art.poly([[8, 0], [33, 0], [33, 24], [14, 14]], mid);
-        art.poly([[16, 0], [33, 0], [33, 14], [20, 8]], hi);
-        art.poly([[0, 34], [14, 28], [26, 36], [33, 30], [33, H], [0, H]], deep);
-        // 衝擊震波線
-        art.line(2, 6, 10, 10, hi);
-        art.line(1, 14, 8, 15, mid);
-        art.line(3, 25, 11, 22, hi);
-        art.line(2, 33, 12, 27, mid);
-        // 巨大像素臂膀與鐵拳（由右往左揮出）
-        art.rect(14, 15, 20, 9, mid);
-        art.rect(14, 15, 20, 3, hi);
-        art.rect(14, 22, 20, 2, deep);
-        art.rect(14, 14, 20, 1, ink);
-        art.rect(14, 24, 20, 1, ink);
-        // 護腕環
-        art.rect(13, 13, 3, 13, ink);
-        art.rect(14, 14, 1, 11, hi);
-        // 緊握拳頭主體
-        art.poly([[5, 12], [13, 11], [13, 26], [6, 27], [3, 22], [3, 16]], hi);
-        art.poly([[5, 19], [13, 19], [13, 26], [6, 27], [4, 23]], mid);
-        // 指節黑線
-        art.line(5, 12, 13, 11, ink); art.line(3, 16, 5, 12, ink); art.line(3, 16, 3, 22, ink);
-        art.line(3, 22, 6, 27, ink); art.line(6, 27, 13, 26, ink);
-        art.line(4, 16, 11, 16, ink); art.line(4, 20, 11, 20, ink); art.line(5, 23, 11, 23, ink);
-        // 飛濺碎石與火花
-        art.rect(2, 8, 3, 2, hi); art.rect(5, 3, 2, 3, mid);
-        art.rect(19, 27, 5, 4, mid); art.rect(26, 29, 6, 5, hi);
-        art.rect(18, 35, 12, 6, mid); art.rect(22, 33, 4, 3, ink);
-      } else if (themeKey === "react") {
-        // REACT: 雙叉紫雷劈落＋能量漩渦＋碎裂岩塊
-        [[4,4],[29,5],[25,9],[31,14],[11,3],[2,15],[29,21]].forEach(([x,y]) => art.set(x, y, hi));
-        // 左側高壓閃電主幹
-        art.poly([[4, 0], [11, 0], [8, 12], [13, 12], [7, 25], [9, 15], [4, 15]], hi);
-        art.poly([[5, 0], [9, 0], [6, 12], [10, 12], [7, 22]], mid);
-        // 右側分叉閃電
-        art.poly([[18, 0], [24, 0], [19, 13], [24, 13], [15, 28], [18, 16], [14, 16]], hi);
-        art.line(18, 0, 14, 16, ink); art.line(24, 0, 19, 13, ink);
-        // 左下角漩渦衝擊波
-        art.disc(11, 34, 10, mid);
-        art.ring(11, 34, 9, ink);
-        art.ring(11, 34, 7, hi);
-        art.ring(11, 34, 5, ink);
-        art.ring(11, 34, 3, hi);
-        art.disc(11, 34, 1.5, ink);
-        // 右下角閃電碎裂岩塊
-        art.poly([[20, 26], [33, 20], [33, H], [18, H]], mid);
-        art.poly([[23, 28], [33, 23], [33, 35], [24, 35]], hi);
-        art.line(20, 26, 33, 20, ink);
-        art.line(22, 32, 31, 29, ink);
-      } else if (themeKey === "move") {
-        // MOVE: 斜切巨型翠綠光道＋奔跑攀登剪影＋巨月背景
-        // 斜切翠綠大光面
-        art.poly([[0, 2], [33, 20], [33, H], [0, H]], mid);
-        art.poly([[0, 2], [33, 20], [33, 27], [0, 9]], hi);
-        // 巨型背景弧月
-        art.ring(25, 29, 13, ink);
-        art.ring(25, 29, 12, hi);
-        // 奔跑攀登者黑色動態剪影（位於左側斜坡上）
-        art.disc(9, 13, 2.3, ink); // 頭
-        art.poly([[7, 15], [12, 16], [11, 24], [6, 23]], ink); // 軀幹
-        art.thickLine(11, 17, 16, 19, 1, ink); // 前伸手
-        art.thickLine(7, 17, 3, 21, 1, ink);   // 後擺手
-        art.thickLine(10, 23, 15, 31, 1.2, ink); // 前跨腳
-        art.thickLine(7, 23, 3, 30, 1.2, ink);   // 後蹬腳
-        // 陡峭斜坡黑影與懸崖鋸齒
-        art.poly([[0, 24], [30, 42], [0, 42]], ink);
-        art.poly([[0, 27], [22, 42], [0, 42]], deep);
-        art.line(0, 24, 30, 42, hi);
-        // 右上星點
-        [[26,4],[30,8],[20,6],[14,3]].forEach(([x,y]) => art.set(x, y, hi));
-      } else if (themeKey === "seduce") {
-        // SEDUCE: 雙尖帽塔羅剪影對峙＋中央交握之手＋神秘眼與星徽
-        art.rect(0, 0, W, H, mid);
-        art.ditherRect(0, 0, W, 14, hi, mid);
-        // 左上星徽與右上全視之眼
-        art.line(4, 6, 10, 6, ink); art.line(7, 3, 7, 9, ink); art.set(7, 6, hi);
-        art.disc(26, 6, 3.2, ink); art.disc(26, 6, 2.0, hi); art.set(26, 6, ink);
-        // 左側高帽黑袍剪影
-        art.poly([[0, 20], [8, 12], [11, 4], [14, 15], [10, 21], [15, 27], [13, 42], [0, 42]], ink);
-        // 右側高帽黑袍剪影
-        art.poly([[33, 20], [25, 12], [22, 4], [19, 15], [23, 21], [18, 27], [20, 42], [33, 42]], ink);
-        // 面部高光與中央交握雙手線條
-        art.line(11, 9, 13, 14, hi);
-        art.line(22, 9, 20, 14, hi);
-        art.line(10, 22, 16, 25, hi); art.line(16, 25, 23, 22, hi);
-        art.line(11, 25, 17, 23, hi); art.line(17, 23, 22, 26, hi);
-        // 下方中央光球
-        art.disc(17, 37, 4, deep);
-        art.disc(17, 37, 2, hi);
-      } else if (themeKey === "use") {
-        // USE: 皇冠太陽聖徽＋宏偉階梯與列柱
-        art.disc(17, 13, 14, mid);
-        art.disc(17, 13, 11, hi);
-        art.ring(17, 13, 14, ink);
-        // 黑色三叉王冠與臉孔圓徽
-        art.poly([[8, 7], [11, 13], [14, 9], [17, 4], [20, 9], [23, 13], [26, 7], [25, 15], [9, 15]], ink);
-        art.disc(17, 17, 4.5, ink);
-        art.disc(17, 17, 3.2, hi);
-        art.set(16, 16, ink); art.set(18, 16, ink); art.line(16, 18, 18, 18, ink);
-        // 下半部垂直列柱與透視階梯
-        art.rect(0, 23, W, 20, deep);
-        for (let x = 2; x < 22; x += 2) {
-          art.line(x, 22 + Math.floor((22 - x) * 0.25), x, H - 1, ink);
-        }
-        // 右側階梯
-        for (let s = 0; s < 9; s++) {
-          const sy = 24 + s * 2;
-          art.rect(22, sy, 12, 1, hi);
-          art.rect(22, sy + 1, 12, 1, ink);
-        }
-        art.line(22, 21, 22, H - 1, ink);
-      } else if (themeKey === "hide") {
-        // HIDE: 深紫暗影交錯樑柱＋窺視雙眼
-        art.rect(0, 0, W, H, deep);
-        // 交錯對角暗影結構樑
-        art.poly([[0, 0], [33, 14], [33, 21], [0, 7]], ink);
-        art.poly([[0, 18], [33, 6], [33, 11], [0, 23]], mid);
-        art.poly([[0, 25], [33, 35], [33, 42], [0, 32]], ink);
-        art.poly([[0, 36], [33, 24], [33, 29], [0, 41]], mid);
-        // 陰影縫隙中閃亮的窺視雙眼
-        art.poly([[8, 13], [15, 11], [21, 13], [15, 15]], hi);
-        art.disc(15, 13, 1.5, ink);
-        art.poly([[12, 29], [19, 27], [25, 29], [19, 31]], hi);
-        art.disc(19, 29, 1.5, ink);
-        // 垂直暗欄
-        art.rect(4, 0, 2, H, ink);
-        art.rect(28, 0, 2, H, ink);
-      } else {
-        // WAIT / ADD CARD: 銀白星夜斜切光束＋雙月＋像素加號徽章
-        [[4,4],[9,7],[6,11],[28,36],[24,39],[30,31]].forEach(([x,y]) => art.set(x, y, hi));
-        // 斜向銀白光柱
-        art.poly([[0, 32], [22, 0], [33, 0], [33, 8], [8, 42], [0, 42]], deep);
-        art.poly([[0, 36], [26, 0], [31, 0], [4, 42], [0, 42]], hi);
-        // 上右與下左雙月球
-        art.disc(23, 13, 8.5, mid);
-        art.disc(24, 12, 7.2, hi);
-        art.ring(23, 13, 8.5, ink);
-        art.disc(11, 30, 8.0, mid);
-        art.disc(10, 29, 6.5, hi);
-        art.ring(11, 30, 8.0, ink);
-        // 中央粗黑描邊銀白像素 "+" 標誌
-        art.rect(14, 13, 6, 16, ink);
-        art.rect(9, 18, 16, 6, ink);
-        art.rect(15, 14, 4, 14, hi);
-        art.rect(10, 19, 14, 4, hi);
-      }
-    }
-
-    function buildPixelTarotCardSvg(themeKey) {
-      if (PIXEL_TAROT_SVG_CACHE[themeKey]) return PIXEL_TAROT_SVG_CACHE[themeKey];
-      const palettes = getTarotPalettes();
-      const P = palettes[themeKey] || palettes.explore;
-      const g = new PixelArtGrid(44, 64);
-
-      // 1. 階梯式像素圓角黑外框 + 3階立體彩框（上亮 -> 中彩 -> 下深）
-      for (let y = 0; y < 64; y++) {
-        let inset = 0;
-        if (y === 0 || y === 63) inset = 3;
-        else if (y === 1 || y === 62) inset = 2;
-        else if (y === 2 || y === 61) inset = 1;
-
-        for (let x = inset; x < 44 - inset; x++) {
-          const isOuterEdge =
-            y === 0 || y === 63 ||
-            x === inset || x === 43 - inset ||
-            ((y === 1 || y === 62) && (x === inset || x === 43 - inset));
-
-          if (isOuterEdge) {
-            g.set(x, y, P.ink);
+      for (const [key, fr] of Object.entries(ART_NOUVEAU_FRAMES)) {
+        const imgData = sctx.getImageData(fr.x, fr.y, fr.w, fr.h);
+        const data = imgData.data;
+        const pw = fr.w;
+        const ph = fr.h;
+        const total = pw * ph;
+        // 純粹萃取雕花墨線透明度（亮度 >= 210 全透明去除背景條紋，墨線保留細緻抗鋸齒）
+        const alpha = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+          const p = i * 4;
+          const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          if (l >= 210) {
+            alpha[i] = 0;
           } else {
-            // 垂直漸層＋左上亮邊／右下深邊立體像素框
-            let frameCol = P.mid;
-            if (y <= 10 || x === 1 || y === 1) frameCol = P.hi;
-            else if (y >= 54 || x === 42 || y === 62) frameCol = P.deep;
-            if (y === 2 && x >= 3 && x <= 40) frameCol = P.hi;
-            g.set(x, y, frameCol);
+            const a = Math.max(0, Math.min(1, (210 - l) / 168));
+            alpha[i] = Math.round(a * 255);
           }
         }
+        ART_NOUVEAU_MASK_CACHE[key] = { w: pw, h: ph, alpha };
       }
-
-      // 2. 內框黑色像素線（畫框 x=4..39, y=4..48；名牌 x=4..39, y=48..59）
-      g.rect(4, 4, 36, 56, P.ink);
-
-      // 3. 34x43 像素藝術插畫窗（x=5..38, y=5..47）
-      const art = new PixelArtGrid(34, 43);
-      paintTarotScene(art, themeKey, P);
-      // 保留上方兩角 1px 復古像素切角
-      art.set(0, 0, P.ink);
-      art.set(33, 0, P.ink);
-
-      // 4. 上方銀灰立體名牌欄（x=5..38, y=5..14）
-      g.rect(5, 5, 34, 1, "#f2f4f7");
-      g.rect(5, 6, 34, 7, "#d6dbe2");
-      g.rect(5, 13, 34, 2, "#a4acb9");
-      g.set(5, 5, "#c4cbd6");
-      g.set(38, 5, "#c4cbd6");
-
-      const svg = `<svg class="pixel-action-card-svg" viewBox="0 0 44 64" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${g.toRects(0, 0)}${art.toRects(5, 15)}</svg>`;
-      PIXEL_TAROT_SVG_CACHE[themeKey] = svg;
-      return svg;
     }
 
-    function resolveCardTarotTheme(card, fallbackIdx = 0) {
-      const attrs = getCardAttributes();
-      const attrKey = card.attr && attrs[card.attr] ? card.attr : "study";
-      const attrInfo = attrs[attrKey];
-      const numCode = parseInt(String(card.id || "").replace(/\D/g, "").slice(-4) || String(fallbackIdx), 10);
-      if (attrInfo.altTarot && attrInfo.altTarot !== attrInfo.tarot && (numCode % 3 === 0)) {
-        return attrInfo.altTarot;
+    function rebuildArtNouveauFrameDataUrls() {
+      const keys = Object.keys(ART_NOUVEAU_MASK_CACHE);
+      if (!keys.length) return;
+
+      const ink = parseHexColor(artNouveauPalette.inkHex);
+      const outCanvas = document.createElement("canvas");
+      const octx = outCanvas.getContext("2d");
+
+      for (const key of keys) {
+        const { w, h, alpha } = ART_NOUVEAU_MASK_CACHE[key];
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const imgData = octx.createImageData(w, h);
+        const dst = imgData.data;
+        const total = w * h;
+
+        for (let i = 0; i < total; i++) {
+          const a = alpha[i];
+          const p = i * 4;
+          if (a === 0) {
+            dst[p + 3] = 0;
+            continue;
+          }
+          dst[p] = ink.r;
+          dst[p + 1] = ink.g;
+          dst[p + 2] = ink.b;
+          dst[p + 3] = a;
+        }
+
+        octx.putImageData(imgData, 0, 0);
+        ART_NOUVEAU_DATA_URLS[key] = outCanvas.toDataURL("image/png");
       }
-      return attrInfo.tarot;
+
+      document.querySelectorAll(".nouveau-frame-img[data-frame-key]").forEach(imgEl => {
+        const url = ART_NOUVEAU_DATA_URLS[imgEl.dataset.frameKey];
+        if (url) {
+          imgEl.src = url;
+          imgEl.classList.remove("is-loading");
+        }
+      });
     }
 
-    function buildPixelCardVisualHtml(card, fallbackIdx = 0) {
-      const themeKey = resolveCardTarotTheme(card, fallbackIdx);
-      const cardSvg = buildPixelTarotCardSvg(themeKey);
-      const rawTitle = (card.text || "").trim() || (card.enTitle || "TASK");
-      const hasCjk = /[\u4e00-\u9fff]/.test(rawTitle);
+    function ensureArtNouveauSpriteLoaded() {
+      if (Object.keys(ART_NOUVEAU_MASK_CACHE).length > 0) {
+        rebuildArtNouveauFrameDataUrls();
+        return;
+      }
+      if (artNouveauSpriteLoading) return;
+      artNouveauSpriteLoading = true;
+
+      const img = new Image();
+      img.onload = () => {
+        artNouveauSpriteLoading = false;
+        extractArtNouveauFrameMasks(img);
+        rebuildArtNouveauFrameDataUrls();
+      };
+      img.onerror = () => {
+        artNouveauSpriteLoading = false;
+      };
+      img.src = ART_NOUVEAU_SPRITE_URL;
+    }
+
+    function updateTarotDuotoneFilter() {
+      artNouveauPalette = computeArtNouveauPalette();
+      document.documentElement.style.setProperty("--nouveau-paper", artNouveauPalette.paperHex);
+      document.documentElement.style.setProperty("--nouveau-ink", artNouveauPalette.inkHex);
+      ensureArtNouveauSpriteLoaded();
+    }
+
+    function measureVisualUnits(str) {
+      let units = 0;
+      for (const ch of str) {
+        if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)) units += 1.65;
+        else if (ch === " ") units += 0.55;
+        else if (/[IJL1!|.,']/.test(ch)) units += 0.72;
+        else if (/[MW@]/.test(ch)) units += 1.28;
+        else units += 1.02;
+      }
+      return units;
+    }
+
+    function splitTitleIntoBalancedLines(rawText) {
+      const clean = rawText.trim().replace(/\s+/g, " ");
+      const units = measureVisualUnits(clean);
+      if (units <= 8.5) return [clean];
+
+      if (clean.includes(" ")) {
+        const words = clean.split(" ");
+        let bestIdx = 1;
+        let bestDiff = Infinity;
+        for (let i = 1; i < words.length; i++) {
+          const left = words.slice(0, i).join(" ");
+          const right = words.slice(i).join(" ");
+          const diff = Math.abs(measureVisualUnits(left) - measureVisualUnits(right));
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+      }
+
+      const mid = Math.ceil(clean.length / 2);
+      return [clean.slice(0, mid), clean.slice(mid)];
+    }
+
+    function resolveArtNouveauFrameKey(card, fallbackIdx = 0, isAddCard = false) {
+      if (isAddCard) return "swirl";
+      if (card && card.attr && ART_NOUVEAU_ATTR_MAP[card.attr]) {
+        return ART_NOUVEAU_ATTR_MAP[card.attr];
+      }
+      return ART_NOUVEAU_KEY_ORDER[Math.abs(fallbackIdx) % ART_NOUVEAU_KEY_ORDER.length];
+    }
+
+    function buildCenteredTitleSvg(titleText, frameInfo, isAddCard = false) {
+      const cy = +(frameInfo.optCy * 2.9).toFixed(1);
+      const maxW = Math.round(frameInfo.safeW * 2.0);
+
+      if (isAddCard) {
+        return `
+          <svg class="nouveau-title-svg" viewBox="0 0 200 290" xmlns="http://www.w3.org/2000/svg">
+            <text class="nouveau-title-text" x="100" y="${(cy - 18).toFixed(1)}" font-size="38">+</text>
+            <text class="nouveau-title-text" x="100" y="${(cy + 16).toFixed(1)}" font-size="21">ADD CARD</text>
+          </svg>
+        `;
+      }
+
+      const clean = (titleText || "TASK").trim();
+      const isCjk = /[\u4e00-\u9fff]/.test(clean);
+      const cls = isCjk ? "nouveau-title-text is-cjk" : "nouveau-title-text";
+      const lines = splitTitleIntoBalancedLines(clean);
+
+      const renderLine = (lineStr, yPos, fontSize) => {
+        const displayStr = isCjk ? lineStr : lineStr.toUpperCase();
+        const escaped = escapeHtml(displayStr);
+        const units = Math.max(1, measureVisualUnits(displayStr));
+        const charFactor = isCjk ? 0.56 : 0.62;
+        const estW = units * fontSize * charFactor;
+        const fitAttr = estW > maxW
+          ? ` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"`
+          : "";
+        return `<text class="${cls}" x="100" y="${yPos.toFixed(1)}" font-size="${fontSize}"${fitAttr}>${escaped}</text>`;
+      };
+
+      let textNodes = "";
+      if (lines.length === 1) {
+        const u = measureVisualUnits(lines[0]);
+        let fs = isCjk ? 26 : 27;
+        if (u <= 4) fs = isCjk ? 32 : 34;
+        else if (u > 7) fs = isCjk ? 22 : 23;
+        textNodes = renderLine(lines[0], cy, fs);
+      } else {
+        const maxU = Math.max(measureVisualUnits(lines[0]), measureVisualUnits(lines[1]));
+        const fs = maxU > 8 ? (isCjk ? 18 : 19) : (isCjk ? 22 : 23);
+        const gap = fs * 1.24;
+        textNodes =
+          renderLine(lines[0], cy - gap * 0.5, fs) +
+          renderLine(lines[1], cy + gap * 0.5, fs);
+      }
+
+      return `
+        <svg class="nouveau-title-svg" viewBox="0 0 200 290" xmlns="http://www.w3.org/2000/svg">
+          ${textNodes}
+        </svg>
+      `;
+    }
+
+    function buildArtNouveauCardVisualHtml(card, fallbackIdx = 0, isAddCard = false) {
+      const frameKey = resolveArtNouveauFrameKey(card, fallbackIdx, isAddCard);
+      const frameInfo = ART_NOUVEAU_FRAMES[frameKey] || ART_NOUVEAU_FRAMES.vine;
+      const dataUrl = ART_NOUVEAU_DATA_URLS[frameKey] || "";
+      const titleText = isAddCard ? "ADD CARD" : ((card.text || card.enTitle || "TASK").trim());
+      const imgClass = dataUrl ? "nouveau-frame-img" : "nouveau-frame-img is-loading";
+      const srcAttr = dataUrl ? ` src="${dataUrl}"` : "";
 
       return `
         <div class="spire-card-visual">
-          ${cardSvg}
-          <div class="pixel-card-nameplate">
-            <span class="pixel-card-name-text ${hasCjk ? "is-cjk" : ""}">${escapeHtml(rawTitle)}</span>
+          <div class="nouveau-card-inner">
+            <img class="${imgClass}" data-frame-key="${frameKey}"${srcAttr} alt="" draggable="false" />
+            ${buildCenteredTitleSvg(titleText, frameInfo, isAddCard)}
           </div>
         </div>
       `;
@@ -3191,7 +3335,7 @@
       const offsetFromCenter = index - mid;
       const rotDeg = Math.max(-16, Math.min(16, offsetFromCenter * 3.8));
       const arcY = Math.pow(Math.abs(offsetFromCenter), 1.6) * 3.8;
-      const overlapPx = totalCount > 6 ? -38 : (totalCount > 4 ? -24 : -14);
+      const overlapPx = totalCount > 6 ? -40 : (totalCount > 4 ? -26 : -14);
 
       slot.style.setProperty("--fan-rot", `${rotDeg.toFixed(1)}deg`);
       slot.style.setProperty("--arc-y", `${arcY.toFixed(1)}px`);
@@ -3331,7 +3475,7 @@
           <button class="radial-circle-btn" data-action="duplicate" title="複製卡牌">⧉</button>
           <button class="radial-circle-btn del" data-action="delete" title="刪除卡牌">✕</button>
         </div>
-        ${buildPixelCardVisualHtml(card, index)}
+        ${buildArtNouveauCardVisualHtml(card, index, false)}
       `;
 
       return slot;
@@ -3345,7 +3489,7 @@
       const offsetFromCenter = index - mid;
       const rotDeg = Math.max(-16, Math.min(16, offsetFromCenter * 3.8));
       const arcY = Math.pow(Math.abs(offsetFromCenter), 1.6) * 3.8;
-      const overlapPx = totalCount > 6 ? -38 : (totalCount > 4 ? -24 : -14);
+      const overlapPx = totalCount > 6 ? -40 : (totalCount > 4 ? -26 : -14);
 
       slot.style.setProperty("--fan-rot", `${rotDeg.toFixed(1)}deg`);
       slot.style.setProperty("--arc-y", `${arcY.toFixed(1)}px`);
@@ -3359,14 +3503,7 @@
         openForgePopover("create");
       };
 
-      slot.innerHTML = `
-        <div class="spire-card-visual">
-          ${buildPixelTarotCardSvg("wait")}
-          <div class="pixel-card-nameplate">
-            <span class="pixel-card-name-text">ADD CARD</span>
-          </div>
-        </div>
-      `;
+      slot.innerHTML = buildArtNouveauCardVisualHtml(null, index, true);
 
       return slot;
     }
@@ -3414,14 +3551,14 @@
     }
 
     function buildFullCardInnerHtml(card) {
-      return buildPixelCardVisualHtml(card, 0);
+      return buildArtNouveauCardVisualHtml(card, 0, false);
     }
 
     function attachFullCardDragGhost(e, card) {
       const ghostHost = document.getElementById("drag-card-ghost-host");
       if (!ghostHost || !e.dataTransfer || !e.dataTransfer.setDragImage) return;
       ghostHost.innerHTML = buildFullCardInnerHtml(card);
-      e.dataTransfer.setDragImage(ghostHost, 68, 96);
+      e.dataTransfer.setDragImage(ghostHost, 76, 110);
     }
 
     function activateDockDropZone(active) {
